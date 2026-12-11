@@ -1,8 +1,10 @@
 cff-version: 1.2.0
 message: "If you use this software in teaching, prototyping, or research, please cite it as below."
 title: "yang-mills-lattice-invariants: Pure-NumPy/SciPy SU(N) Lattice Gauge Theory Laboratory"
-version: "0.1.0"
+type: software
+version: "0.2.0"
 date-released: "2026-12-11"
+repository-code: "https://github.com/hugstr33s-art/yang-mills-lattice-invariants"
 license: MIT
 authors:
   - family-names: Kelley
