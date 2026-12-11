@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this software in teaching, prototyping, or research, please cite it as below."
+title: "yang-mills-lattice-invariants: Pure-NumPy/SciPy SU(N) Lattice Gauge Theory Laboratory"
+version: "0.1.0"
+date-released: "2026-12-11"
+license: MIT
+authors:
+  - family-names: Kelley
+    given-names: Christopher Daniel
+  - name: "Soren (Gemini)"
+keywords:
+  - lattice-qcd
+  - yang-mills
+  - center-vortices
+  - casimir-scaling
+  - random-matrix-theory
+  - chiral-symmetry-breaking
