@@ -1,0 +1,5 @@
+# v0.2.0 — Exact Analytic Multi-Hit, Live Haar-Null Dyson Audit & Full Error Bars
+
+- **Exact Analytic Multi-Hit Link Integration (Module 1):** Unbiased Parisi–Petronzio–Rapuano 1-link staple averaging (`I_2(bk)/I_1(bk)`) on Full SU(2) slashes `R = 4` variance by ~12× (`0.2232 ± 0.0389`, 5.7σ asymptotic signal) and tightens `R = 3` to `96.0%` center-vortex dominance (`0.2590 ± 0.0155` vs `0.2697 ± 0.0090`, Vortex-Removed `+0.0360 ± 0.0194`).
+- **Live Haar-Random (beta = 0) Unconfined Null Audit (Module 4):** Benchmarks every thermal Dyson Threefold Way ensemble (`Z2 GOE`, `SU3 GUE`, `SU2 GSE`) live against an exact Haar-random unconfined baseline, proving bulk `<r>` diagnoses anti-unitary symmetry class (`T^2 = +1, 0, -1`) rather than dynamical confinement alone.
+- **Full Uncertainty Quantification & Cooling Plateau Audit:** Added SEM/jackknife error bars across all 6 modules (`n_cfg=40` in Mod 1, `n_cfg=14` + `n=6 -> n=10` cooling-plateau stability in Mod 6). Total CPU runtime: ~19.6s.

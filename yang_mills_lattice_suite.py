@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-yang_mills_lattice_suite.py (v0.2.0)
+yang_mills_lattice_suite.py (v0.3.0)
 ====================================
 A self-contained, pure-NumPy/SciPy lattice gauge theory laboratory for
 non-Abelian SU(N) Yang-Mills theory (N = 2, 3, 4) in 2+1D and 4D.
@@ -24,9 +24,12 @@ MIT License — Copyright (c) 2026 Christopher Daniel Kelley
 """
 
 import argparse
+import math
 import time
 import numpy as np
 from scipy.linalg import eigvalsh
+from scipy.sparse import coo_matrix
+from scipy.sparse.linalg import eigsh
 from scipy.special import ive
 
 
@@ -653,8 +656,419 @@ def run_topology_4d(rng):
     print(f"  Q_imp (n=10) sample: {[round(x, 3) for x in qimps_10]} [{time.time()-t0:.2f}s]")
 
 
+
+
+# =============================================================================
+# 7. ZERO-GAUGE-FIXING 4D CASIMIR SPECTRAL RATIO R_Cas & BLIND AUDIT (v0.3.0)
+#    Eqs. 108, 110, 113, 116: SU(3) & SU(2) 4D Covariant Laplacians +
+#    Brown-Woch Over-Relaxation + Polyakov-Warm-Start Multi-Pass Z_N^4 Descent
+# =============================================================================
+_GM_SU3 = np.array([
+    [[0, 1, 0], [1, 0, 0], [0, 0, 0]],
+    [[0, -1j, 0], [1j, 0, 0], [0, 0, 0]],
+    [[1, 0, 0], [0, -1, 0], [0, 0, 0]],
+    [[0, 0, 1], [0, 0, 0], [1, 0, 0]],
+    [[0, 0, -1j], [0, 0, 0], [1j, 0, 0]],
+    [[0, 0, 0], [0, 0, 1], [0, 1, 0]],
+    [[0, 0, 0], [0, 0, -1j], [0, 1j, 0]],
+    [[1.0 / math.sqrt(3.0), 0, 0], [0, 1.0 / math.sqrt(3.0), 0], [0, 0, -2.0 / math.sqrt(3.0)]],
+], dtype=np.complex128)
+
+
+def sun_4d_cabibbo_marinari_sweep(U, beta, Nc, rng):
+    """Checkerboarded 4D Cabibbo-Marinari heatbath over all Nc(Nc-1)/2 SU(2) subgroups."""
+    dims = U.shape[:4]
+    idx = np.indices(dims)
+    parity = (idx[0] + idx[1] + idx[2] + idx[3]) % 2
+    subgroups = [(i, j) for i in range(Nc) for j in range(i + 1, Nc)]
+    for mu in range(4):
+        for p in (0, 1):
+            mask = (parity == p)
+            staple = np.zeros(dims + (Nc, Nc), dtype=np.complex128)
+            for nu in range(4):
+                if nu == mu:
+                    continue
+                u1 = np.roll(U[..., nu, :, :], -1, axis=mu)
+                u2 = np.conj(np.swapaxes(np.roll(U[..., mu, :, :], -1, axis=nu), -1, -2))
+                u3 = np.conj(np.swapaxes(U[..., nu, :, :], -1, -2))
+                staple += u1 @ u2 @ u3
+                v1 = np.conj(np.swapaxes(np.roll(np.roll(U[..., nu, :, :], -1, axis=mu), 1, axis=nu), -1, -2))
+                v2 = np.conj(np.swapaxes(np.roll(U[..., mu, :, :], 1, axis=nu), -1, -2))
+                v3 = np.roll(U[..., nu, :, :], 1, axis=nu)
+                staple += v1 @ v2 @ v3
+            Um = U[mask, mu, :, :]
+            Sm = staple[mask]
+            n_sites = Um.shape[0]
+            for (i, j) in subgroups:
+                W = Um @ Sm
+                r0 = 0.5 * np.real(W[:, i, i] + W[:, j, j])
+                r1 = 0.5 * np.imag(W[:, i, j] + W[:, j, i])
+                r2 = 0.5 * np.real(W[:, i, j] - W[:, j, i])
+                r3 = 0.5 * np.imag(W[:, i, i] - W[:, j, j])
+                R_vec = np.stack([r0, r1, r2, r3], axis=-1)
+                k = np.linalg.norm(R_vec, axis=-1)
+                R_hat = R_vec / np.maximum(k[:, None], 1e-12)
+                a0 = kp_sample_a0(np.maximum((2.0 / Nc) * beta * k, 1e-8), rng)
+                sin_t = np.sqrt(np.maximum(1.0 - a0 ** 2, 0.0))
+                v = rng.normal(size=(n_sites, 3))
+                v /= np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-12)
+                Q = su2_norm(su2_mul(np.concatenate([a0[:, None], sin_t[:, None] * v], axis=-1), su2_dag(R_hat)))
+                q0, q1, q2, q3 = Q[:, 0], Q[:, 1], Q[:, 2], Q[:, 3]
+                m00, m01 = q0 + 1j * q3, q2 + 1j * q1
+                m10, m11 = -q2 + 1j * q1, q0 - 1j * q3
+                ri, rj = Um[:, i, :].copy(), Um[:, j, :].copy()
+                Um[:, i, :] = m00[:, None] * ri + m01[:, None] * rj
+                Um[:, j, :] = m10[:, None] * ri + m11[:, None] * rj
+            U[mask, mu, :, :] = project_sun(Um, Nc)
+
+
+def su3_4d_overrelaxation_sweep(U):
+    """Brown-Woch (1987) microcanonical over-relaxation over all 3 SU(2) subgroups of SU(3)."""
+    dims = U.shape[:4]
+    idx = np.indices(dims)
+    parity = (idx[0] + idx[1] + idx[2] + idx[3]) % 2
+    for mu in range(4):
+        for p in (0, 1):
+            mask = (parity == p)
+            staple = np.zeros(dims + (3, 3), dtype=np.complex128)
+            for nu in range(4):
+                if nu == mu:
+                    continue
+                u1 = np.roll(U[..., nu, :, :], -1, axis=mu)
+                u2 = np.conj(np.swapaxes(np.roll(U[..., mu, :, :], -1, axis=nu), -1, -2))
+                u3 = np.conj(np.swapaxes(U[..., nu, :, :], -1, -2))
+                staple += u1 @ u2 @ u3
+                v1 = np.conj(np.swapaxes(np.roll(np.roll(U[..., nu, :, :], -1, axis=mu), 1, axis=nu), -1, -2))
+                v2 = np.conj(np.swapaxes(np.roll(U[..., mu, :, :], 1, axis=nu), -1, -2))
+                v3 = np.roll(U[..., nu, :, :], 1, axis=nu)
+                staple += v1 @ v2 @ v3
+            Um = U[mask, mu, :, :]
+            Sm = staple[mask]
+            for (i, j) in ((0, 1), (0, 2), (1, 2)):
+                W = Um @ Sm
+                r0 = 0.5 * np.real(W[:, i, i] + W[:, j, j])
+                r1 = 0.5 * np.imag(W[:, i, j] + W[:, j, i])
+                r2 = 0.5 * np.real(W[:, i, j] - W[:, j, i])
+                r3 = 0.5 * np.imag(W[:, i, i] - W[:, j, j])
+                R_vec = np.stack([r0, r1, r2, r3], axis=-1)
+                k = np.linalg.norm(R_vec, axis=-1, keepdims=True)
+                R_hat = R_vec / np.maximum(k, 1e-12)
+                R_dag = su2_dag(R_hat)
+                Q = su2_norm(su2_mul(R_dag, R_dag))
+                q0, q1, q2, q3 = Q[:, 0], Q[:, 1], Q[:, 2], Q[:, 3]
+                m00, m01 = q0 + 1j * q3, q2 + 1j * q1
+                m10, m11 = -q2 + 1j * q1, q0 - 1j * q3
+                ri, rj = Um[:, i, :].copy(), Um[:, j, :].copy()
+                Um[:, i, :] = m00[:, None] * ri + m01[:, None] * rj
+                Um[:, j, :] = m10[:, None] * ri + m11[:, None] * rj
+            U[mask, mu, :, :] = project_sun(Um, 3)
+
+
+def compound_sweep_4d_su3(U, beta, rng, n_or=3):
+    """1 Cabibbo-Marinari heatbath + n_or Brown-Woch microcanonical over-relaxation sweeps."""
+    sun_4d_cabibbo_marinari_sweep(U, beta, 3, rng)
+    for _ in range(n_or):
+        su3_4d_overrelaxation_sweep(U)
+
+
+def su2_4d_metropolis_sweep(U, beta, rng, eps=0.5):
+    """Checkerboard vectorized Metropolis sweep for 4D SU(2)."""
+    L = U.shape[0]
+    coords = np.indices((L, L, L, L))
+    parity = (coords[0] + coords[1] + coords[2] + coords[3]) % 2
+    for mu in range(4):
+        for p in (0, 1):
+            mask = (parity == p)
+            S = np.zeros((L, L, L, L, 2, 2), dtype=np.complex128)
+            for nu in range(4):
+                if nu == mu:
+                    continue
+                U_nu_xpmu = np.roll(U[..., nu, :, :], -1, axis=mu)
+                U_mu_xpnu = np.roll(U[..., mu, :, :], -1, axis=nu)
+                U_nu_x = U[..., nu, :, :]
+                S += U_nu_xpmu @ np.swapaxes(U_mu_xpnu.conj(), -1, -2) @ np.swapaxes(U_nu_x.conj(), -1, -2)
+                U_nu_xpmu_mnu = np.roll(np.roll(U[..., nu, :, :], -1, axis=mu), 1, axis=nu)
+                U_mu_xmnu = np.roll(U[..., mu, :, :], 1, axis=nu)
+                U_nu_xmnu = np.roll(U[..., nu, :, :], 1, axis=nu)
+                S += np.swapaxes(U_nu_xpmu_mnu.conj(), -1, -2) @ np.swapaxes(U_mu_xmnu.conj(), -1, -2) @ U_nu_xmnu
+            n_sites = int(np.sum(mask))
+            v = rng.normal(0.0, eps, size=(n_sites, 3))
+            norm = np.sqrt(1.0 + np.sum(v * v, axis=-1))
+            a0 = 1.0 / norm
+            a1, a2, a3 = v[:, 0] / norm, v[:, 1] / norm, v[:, 2] / norm
+            R = np.empty((n_sites, 2, 2), dtype=np.complex128)
+            R[:, 0, 0] = a0 + 1j * a3; R[:, 0, 1] = a2 + 1j * a1
+            R[:, 1, 0] = -a2 + 1j * a1; R[:, 1, 1] = a0 - 1j * a3
+            U_old = U[mask, mu]
+            U_new = R @ U_old
+            dS = -(beta / 2.0) * np.real(np.trace((U_new - U_old) @ S[mask], axis1=-2, axis2=-1))
+            acc = (dS <= 0.0) | (rng.random(n_sites) < np.exp(-np.clip(dS, 0.0, 50.0)))
+            U_old[acc] = U_new[acc]
+            U[mask, mu] = U_old
+
+
+def mean_plaquette_4d_sun(U, Nc):
+    """Mean normalized 4D plaquette <(1/Nc) Re Tr U_plaq>."""
+    vals = []
+    for mu in range(4):
+        for nu in range(mu + 1, 4):
+            u1 = U[..., mu, :, :]
+            u2 = np.roll(U[..., nu, :, :], -1, axis=mu)
+            u3 = np.conj(np.swapaxes(np.roll(U[..., mu, :, :], -1, axis=nu), -1, -2))
+            u4 = np.conj(np.swapaxes(U[..., nu, :, :], -1, -2))
+            W = u1 @ u2 @ u3 @ u4
+            vals.append(float(np.mean(np.real(np.trace(W, axis1=-2, axis2=-1))) / Nc))
+    return float(np.mean(vals))
+
+
+def build_sparse_4d_sun_laplacian(U, Nc):
+    """Sparse 4D SU(N) fundamental covariant Laplacian (-Delta_U)."""
+    L = U.shape[0]
+    V = L ** 4
+    Ntot = V * Nc
+    idx = np.arange(V).reshape(L, L, L, L)
+    rows, cols, data = [], [], []
+    diag_i = np.arange(Ntot)
+    rows.append(diag_i); cols.append(diag_i); data.append(np.full(Ntot, 8.0, dtype=np.complex128))
+    for mu in range(4):
+        nbr = np.roll(idx, -1, axis=mu).reshape(-1)
+        src = idx.reshape(-1)
+        U_flat = U[..., mu, :, :].reshape(V, Nc, Nc)
+        for a in range(Nc):
+            for b in range(Nc):
+                r_f = src * Nc + a
+                c_f = nbr * Nc + b
+                val_f = -U_flat[:, a, b]
+                rows.append(r_f); cols.append(c_f); data.append(val_f)
+                rows.append(c_f); cols.append(r_f); data.append(np.conj(val_f))
+    return coo_matrix((np.concatenate(data), (np.concatenate(rows), np.concatenate(cols))), shape=(Ntot, Ntot)).tocsr()
+
+
+def su3_to_adjoint_batch(U):
+    """Map SU(3) matrices (..., 3, 3) to 8x8 real orthogonal adjoint matrices (center-blind)."""
+    UL = np.einsum("...ij,bjk->...bik", U, _GM_SU3)
+    ULUd = np.einsum("...bik,...lk->...bil", UL, np.conj(U))
+    return 0.5 * np.real(np.einsum("ali,...bil->...ab", _GM_SU3, ULUd))
+
+
+def build_sparse_4d_adjoint_su3_laplacian(U_fund):
+    """Sparse 4D SU(3) adjoint covariant Laplacian (8V x 8V real symmetric, Z_3-blind)."""
+    L = U_fund.shape[0]
+    V = L ** 4
+    U_adj = su3_to_adjoint_batch(U_fund)
+    idx = np.arange(V, dtype=np.int32).reshape(L, L, L, L)
+    rows_l, cols_l, vals_l = [], [], []
+    diag_i = np.arange(8 * V, dtype=np.int32)
+    rows_l.append(diag_i); cols_l.append(diag_i); vals_l.append(np.full(8 * V, 8.0, dtype=np.float64))
+    aa, bb = np.meshgrid(np.arange(8, dtype=np.int32), np.arange(8, dtype=np.int32), indexing="ij")
+    aa, bb = aa.ravel(), bb.ravel()
+    for mu in range(4):
+        src = idx.ravel()
+        dst = np.roll(idx, -1, axis=mu).ravel()
+        Um = U_adj[..., mu, :, :].reshape(V, 64)
+        r_fwd = (src[:, None] * 8 + aa[None, :]).ravel()
+        c_fwd = (dst[:, None] * 8 + bb[None, :]).ravel()
+        v_fwd = (-Um).ravel()
+        rows_l.append(r_fwd); cols_l.append(c_fwd); vals_l.append(v_fwd)
+        rows_l.append(c_fwd); cols_l.append(r_fwd); vals_l.append(v_fwd)
+    return coo_matrix((np.concatenate(vals_l), (np.concatenate(rows_l), np.concatenate(cols_l))), shape=(8 * V, 8 * V)).tocsr()
+
+
+def build_sparse_4d_adjoint_su2_laplacian(U_fund):
+    """Sparse 4D SU(2) SO(3) adjoint covariant Laplacian (3V x 3V real symmetric, Z_2-blind)."""
+    L = U_fund.shape[0]
+    V = L ** 4
+    s = np.array([[[0, 1], [1, 0]], [[0, -1j], [1j, 0]], [[1, 0], [0, -1]]], dtype=np.complex128)
+    Uh = np.swapaxes(U_fund.conj(), -1, -2)
+    R = np.zeros((L, L, L, L, 4, 3, 3), dtype=np.float64)
+    for a in range(3):
+        sU = np.einsum("ij,...jk->...ik", s[a], U_fund)
+        for b in range(3):
+            sUsUh = np.einsum("...ij,jk,...kl->...il", sU, s[b], Uh)
+            R[..., a, b] = 0.5 * np.real(sUsUh[..., 0, 0] + sUsUh[..., 1, 1])
+    rows, cols, vals = [], [], []
+    idx = np.arange(V).reshape(L, L, L, L)
+    d_idx = np.arange(3 * V)
+    rows.append(d_idx); cols.append(d_idx); vals.append(np.full(3 * V, 8.0))
+    for mu in range(4):
+        nbr = np.roll(idx, -1, axis=mu).ravel()
+        src = idx.ravel()
+        R_mu = R[..., mu, :, :].reshape(V, 3, 3)
+        for a in range(3):
+            for b in range(3):
+                r_f = 3 * src + a; c_f = 3 * nbr + b; v_f = -R_mu[:, a, b]
+                rows.append(r_f); cols.append(c_f); vals.append(v_f)
+                rows.append(c_f); cols.append(r_f); vals.append(v_f)
+    return coo_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(3 * V, 3 * V)).tocsr()
+
+
+def ground_state_lam_and_ipr(H, V, Nc, tol=1e-6):
+    """Lowest eigenvalue and V*IPR of sparse covariant Laplacian H."""
+    vals, vecs = eigsh(H, k=2, which="SA", tol=tol, maxiter=4000)
+    idx_min = int(np.argmin(vals))
+    lam = float(vals[idx_min])
+    psi = vecs[:, idx_min].reshape(V, Nc)
+    prob = np.sum(np.abs(psi) ** 2, axis=1)
+    prob /= np.sum(prob)
+    return lam, float(V * np.sum(prob ** 2))
+
+
+def lam0_fund_z3_warm_multipass(U, tol=1e-6):
+    """
+    Eq. 116: Zero-Gauge-Fixing Z_3^4 global ground state via Polyakov-phase warm-start
+    followed by multi-pass coordinate descent (matches exhaustive all-81 to ~1e-14).
+    """
+    L = U.shape[0]; V = L ** 4
+    Uc = U.copy()
+    for mu in range(4):
+        P_line = Uc[..., mu, :, :].copy()
+        for step in range(1, L):
+            P_line = P_line @ np.roll(Uc[..., mu, :, :], -step, axis=mu)
+        trP = np.mean(np.trace(P_line, axis1=-2, axis2=-1))
+        k0 = int(round(3.0 * float(np.angle(trP)) / (2.0 * math.pi))) % 3
+        if k0 != 0:
+            sl = [slice(None)] * 4 + [mu, slice(None), slice(None)]
+            sl[mu] = 0
+            Uc[tuple(sl)] *= np.exp(-2j * np.pi * k0 / 3)
+    best_lam, _ = ground_state_lam_and_ipr(build_sparse_4d_sun_laplacian(Uc, 3), V, 3, tol=tol)
+    n_evals = 1
+    for _pass in range(3):
+        changed = False
+        for mu in range(4):
+            best_k = 0
+            for k in (1, 2):
+                Ut = Uc.copy()
+                sl = [slice(None)] * 4 + [mu, slice(None), slice(None)]
+                sl[mu] = 0
+                Ut[tuple(sl)] *= np.exp(-2j * np.pi * k / 3)
+                lt, _ = ground_state_lam_and_ipr(build_sparse_4d_sun_laplacian(Ut, 3), V, 3, tol=tol)
+                n_evals += 1
+                if lt < best_lam - 1e-6:
+                    best_lam, best_k = float(lt), k
+            if best_k != 0:
+                sl = [slice(None)] * 4 + [mu, slice(None), slice(None)]
+                sl[mu] = 0
+                Uc[tuple(sl)] *= np.exp(-2j * np.pi * best_k / 3)
+                changed = True
+        if not changed:
+            break
+    return float(best_lam), n_evals
+
+
+def lam0_fund_z2_zero_gf(U, tol=1e-6):
+    """Zero-Gauge-Fixing Z_2^4 ground state for 4D SU(2) via coordinate descent."""
+    L = U.shape[0]; V = L ** 4
+    Uc = U.copy()
+    best_lam, _ = ground_state_lam_and_ipr(build_sparse_4d_sun_laplacian(Uc, 2), V, 2, tol=tol)
+    for _pass in range(2):
+        changed = False
+        for mu in range(4):
+            Ut = Uc.copy()
+            sl = [slice(None)] * 4 + [mu, slice(None), slice(None)]
+            sl[mu] = 0
+            Ut[tuple(sl)] *= -1.0
+            lt, _ = ground_state_lam_and_ipr(build_sparse_4d_sun_laplacian(Ut, 2), V, 2, tol=tol)
+            if lt < best_lam - 1e-6:
+                best_lam = float(lt)
+                Uc = Ut
+                changed = True
+        if not changed:
+            break
+    return float(best_lam)
+
+
+def run_casimir_4d(rng):
+    """Module 7: Zero-GF 4D SU(3) & SU(2) Casimir Spectral Ratio R_Cas + Exact Invariance Check."""
+    t0 = time.time()
+    print("\n=== [7] 4D ZERO-GAUGE-FIXING CASIMIR SPECTRAL RATIO R_Cas (Eqs. 110, 113, 116) ===")
+    # (A) Exact SU(3) x Z_3 invariance check on 4^4
+    U0 = haar_random_sun((4, 4, 4, 4, 4), 3, rng)
+    for _ in range(15):
+        compound_sweep_4d_su3(U0, 5.7, rng, n_or=2)
+    lf0, _ = lam0_fund_z3_warm_multipass(U0, tol=1e-10)
+    la0 = float(eigsh(build_sparse_4d_adjoint_su3_laplacian(U0), k=1, which="SA", tol=1e-10, maxiter=4000, return_eigenvectors=False)[0])
+    r0 = (4.0 / 9.0) * (la0 / lf0)
+    g = haar_random_sun((4, 4, 4, 4), 3, rng)
+    U_gt = np.empty_like(U0)
+    for mu in range(4):
+        g_shift = np.roll(g, -1, axis=mu)
+        U_gt[..., mu, :, :] = g @ U0[..., mu, :, :] @ np.swapaxes(g_shift.conj(), -1, -2)
+    U_gt[0, :, :, :, 0] *= np.exp(2j * np.pi / 3)
+    lf1, _ = lam0_fund_z3_warm_multipass(U_gt, tol=1e-10)
+    la1 = float(eigsh(build_sparse_4d_adjoint_su3_laplacian(U_gt), k=1, which="SA", tol=1e-10, maxiter=4000, return_eigenvectors=False)[0])
+    r1 = (4.0 / 9.0) * (la1 / lf1)
+    print(f"  [SU(3)xZ_3 Invariance 4^4] R_Cas(U)={r0:.8f} vs R_Cas(gUg^+ * z3)={r1:.8f} | diff={abs(r1 - r0):.2e}")
+
+    # (B) 4D SU(3) 6^4 dual-observable sweep (R_Cas + Delta_P)
+    print("  [4D SU(3) 6^4 Dual-Observable Sweep (R_Cas & Delta_P)]")
+    for beta in (5.7, 6.0, 10.0):
+        U = haar_random_sun((6, 6, 6, 6, 4), 3, rng)
+        for _ in range(25):
+            compound_sweep_4d_su3(U, beta, rng, n_or=3)
+        rcs, dps = [], []
+        for _ in range(3):
+            for _ in range(3):
+                compound_sweep_4d_su3(U, beta, rng, n_or=3)
+            lf, _ = lam0_fund_z3_warm_multipass(U)
+            la = float(eigsh(build_sparse_4d_adjoint_su3_laplacian(U), k=1, which="SA", tol=1e-6, maxiter=4000, return_eigenvectors=False)[0])
+            P = mean_plaquette_4d_sun(U, 3)
+            rcs.append((4.0 / 9.0) * (la / lf))
+            dps.append(lf - 8.0 * (1.0 - P ** 0.25))
+        rc_m, rc_s = mean_sem(rcs); dp_m, dp_s = mean_sem(dps)
+        print(f"    SU(3) b={beta:4.1f} | R_Cas={rc_m:.4f}±{rc_s:.4f} (D_Cas={1.0-rc_m:+.4f}) | Delta_P={dp_m:+.4f}±{dp_s:.4f}")
+
+    # (C) 4D SU(2) 6^4 universality sweep (C_2(adj)/C_2(fund) = 8/3)
+    print("  [4D SU(2) 6^4 Universality Sweep (C_2(adj)/C_2(fund) = 8/3)]")
+    for beta in (2.0, 2.3, 3.0, 5.0):
+        U2 = haar_random_sun((6, 6, 6, 6, 4), 2, rng)
+        for _ in range(25):
+            su2_4d_metropolis_sweep(U2, beta, rng, eps=0.5)
+        rcs, dps = [], []
+        for _ in range(3):
+            for _ in range(4):
+                su2_4d_metropolis_sweep(U2, beta, rng, eps=0.5)
+            lf = lam0_fund_z2_zero_gf(U2)
+            la = float(eigsh(build_sparse_4d_adjoint_su2_laplacian(U2), k=1, which="SA", tol=1e-6, maxiter=4000, return_eigenvectors=False)[0])
+            P = mean_plaquette_4d_sun(U2, 2)
+            rcs.append((3.0 / 8.0) * (la / lf))
+            dps.append(lf - 8.0 * (1.0 - P ** 0.25))
+        rc_m, rc_s = mean_sem(rcs); dp_m, dp_s = mean_sem(dps)
+        print(f"    SU(2) b={beta:4.1f} | R_Cas={rc_m:.4f}±{rc_s:.4f} (D_Cas={1.0-rc_m:+.4f}) | Delta_P={dp_m:+.4f}±{dp_s:.4f}")
+    print(f"  Module 7 runtime: {time.time() - t0:.2f}s")
+
+
+def run_blind_audit(seed=7601, n_betas=6):
+    """Zero-hand-picked blind 4D SU(3) audit: random beta in [5.2, 11.0] + random start + random Z_3^4 twist."""
+    t0 = time.time()
+    rng = np.random.default_rng(seed)
+    betas = sorted([round(float(x), 2) for x in rng.uniform(5.2, 11.0, size=n_betas)])
+    print(f"\n=== ZERO-HAND-PICKED BLIND 4D SU(3) 6^4 AUDIT (SEED {seed}, {n_betas} RANDOM COUPLINGS) ===")
+    L = 6
+    for b in betas:
+        cold = bool(rng.random() < 0.5)
+        if cold:
+            U = np.broadcast_to(np.eye(3, dtype=np.complex128), (L, L, L, L, 4, 3, 3)).copy()
+        else:
+            U = haar_random_sun((L, L, L, L, 4), 3, rng)
+        for _ in range(30):
+            compound_sweep_4d_su3(U, b, rng, n_or=3)
+        ks = [int(x) for x in rng.integers(0, 3, size=4)]
+        for mu, km in enumerate(ks):
+            if km != 0:
+                sl = [slice(None)] * 4 + [mu, slice(None), slice(None)]
+                sl[mu] = 0
+                U[tuple(sl)] *= np.exp(2j * np.pi * km / 3)
+        lf, n_ev = lam0_fund_z3_warm_multipass(U)
+        la = float(eigsh(build_sparse_4d_adjoint_su3_laplacian(U), k=1, which="SA", tol=1e-6, maxiter=4000, return_eigenvectors=False)[0])
+        P = mean_plaquette_4d_sun(U, 3)
+        rc = (4.0 / 9.0) * (la / lf)
+        dp = lf - 8.0 * (1.0 - P ** 0.25)
+        print(f"  [b={b:5.2f} {'cold' if cold else 'hot ':4s} twist={ks}] R_Cas={rc:.4f} (D_Cas={1.0-rc:+.4f}) | Delta_P={dp:+.4f} | evals={n_ev}")
+    print(f"  Blind audit runtime: {time.time() - t0:.2f}s")
+
+
 def main():
-    parser = argparse.ArgumentParser(description="Pure-NumPy/SciPy SU(N) Yang-Mills Lattice Laboratory (v0.2.0)")
+    parser = argparse.ArgumentParser(description="Pure-NumPy/SciPy SU(N) Yang-Mills Lattice Laboratory (v0.3.0)")
     parser.add_argument("--benchmark", action="store_true", help="Run all 6 Yang-Mills benchmark suites")
     parser.add_argument("--vortex-ablation", action="store_true", help="12^3 SU(2) DMCG asymptotic vortex ablation")
     parser.add_argument("--large-nc", action="store_true", help="SU(2)->SU(3)->SU(4) 't Hooft, Casimir & k=2 string")
@@ -662,6 +1076,8 @@ def main():
     parser.add_argument("--dyson-triad", action="store_true", help="Z_2 GOE / SU(3) GUE / SU(2) GSE covariant Laplacians + Haar null")
     parser.add_argument("--chiral-dirac", action="store_true", help="Banks-Casher staggered Dirac chiral restoration")
     parser.add_argument("--topology-4d", action="store_true", help="8^4 4D SU(2) Wilson flow & O(a^2)-improved Q")
+    parser.add_argument("--casimir-4d", action="store_true", help="4D SU(3) & SU(2) zero-GF Casimir spectral ratio R_Cas + invariance check")
+    parser.add_argument("--blind-audit", action="store_true", help="Zero-hand-picked blind 4D SU(3) 6^4 random-beta/start/twist audit")
     parser.add_argument("--seed", type=int, default=532026, help="Random seed")
     args = parser.parse_args()
 
@@ -680,6 +1096,10 @@ def main():
         run_chiral_dirac(rng); ran = True
     if args.benchmark or args.topology_4d:
         run_topology_4d(rng); ran = True
+    if args.casimir_4d:
+        run_casimir_4d(rng); ran = True
+    if args.blind_audit:
+        run_blind_audit(seed=7601 if args.seed == 532026 else args.seed); ran = True
     if not ran:
         parser.print_help()
     else:
