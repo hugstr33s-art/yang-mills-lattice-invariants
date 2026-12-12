@@ -1132,6 +1132,55 @@ def spatial_slice_r_cas(U_3d_links, tol=1e-6):
     return (4.0 / 9.0) * (la / best_lf)
 
 
+
+def z3_twist_anisotropy(U, tol=1e-6):
+    """
+    Zero-Gauge-Fixing Temporal-vs-Spatial Z_3 Twist-Gap Anisotropy:
+      A_Z3 = Delta_lam0^(t) - Delta_lam0^(s)
+    Exact SU(3) x Z_3 invariant with an exact hypercubic symmetry null (<A_Z3> = 0 on L^4).
+    """
+    dims = U.shape[:4]
+    Uc = U.copy()
+    for mu in range(4):
+        P_line = Uc[..., mu, :, :].copy()
+        for step in range(1, dims[mu]):
+            P_line = P_line @ np.roll(Uc[..., mu, :, :], -step, axis=mu)
+        k0 = int(round(3.0 * float(np.angle(np.mean(np.trace(P_line, axis1=-2, axis2=-1)))) / (2.0 * math.pi))) % 3
+        if k0 != 0:
+            sl = [slice(None)] * 4 + [mu, slice(None), slice(None)]; sl[mu] = 0
+            Uc[tuple(sl)] *= np.exp(-2j * np.pi * k0 / 3)
+    best_lf = float(eigsh(build_sparse_4d_sun_laplacian(Uc, 3), k=1, which="SA", tol=tol, maxiter=4000, return_eigenvectors=False)[0])
+    for _ in range(2):
+        changed = False
+        for mu in range(4):
+            best_k = 0
+            for k in (1, 2):
+                Ut = Uc.copy()
+                sl = [slice(None)] * 4 + [mu, slice(None), slice(None)]; sl[mu] = 0
+                Ut[tuple(sl)] *= np.exp(-2j * np.pi * k / 3)
+                lt = float(eigsh(build_sparse_4d_sun_laplacian(Ut, 3), k=1, which="SA", tol=tol, maxiter=4000, return_eigenvectors=False)[0])
+                if lt < best_lf - 1e-6:
+                    best_lf, best_k = lt, k
+            if best_k != 0:
+                sl = [slice(None)] * 4 + [mu, slice(None), slice(None)]; sl[mu] = 0
+                Uc[tuple(sl)] *= np.exp(-2j * np.pi * best_k / 3)
+                changed = True
+        if not changed:
+            break
+    gaps = []
+    for mu in range(4):
+        l_tw = []
+        for k in (1, 2):
+            Ut = Uc.copy()
+            sl = [slice(None)] * 4 + [mu, slice(None), slice(None)]; sl[mu] = 0
+            Ut[tuple(sl)] *= np.exp(-2j * np.pi * k / 3)
+            l_tw.append(float(eigsh(build_sparse_4d_sun_laplacian(Ut, 3), k=1, which="SA", tol=tol, maxiter=4000, return_eigenvectors=False)[0]))
+        gaps.append(min(l_tw) - best_lf)
+    dt_gap = gaps[0]
+    ds_gap = float(np.mean(gaps[1:]))
+    return best_lf, dt_gap, ds_gap, dt_gap - ds_gap
+
+
 def run_finite_t_casimir(rng):
     """Ensemble 4x6^3 SU(3) Polyakov loop & 4D-vs-3D spatial-slice R_Cas dimensional comparison."""
     t0 = time.time()
@@ -1142,11 +1191,11 @@ def run_finite_t_casimir(rng):
         U = haar_random_sun((4, 6, 6, 6, 4), 3, rng)
         for _ in range(30):
             compound_sweep_4d_su3(U, beta, rng, n_or=3)
-        rc4s, rc3s, splits, pabs_l = [], [], [], []
+        rc4s, rc3s, splits, pabs_l, az3s = [], [], [], [], []
         for _ in range(3):
             for _ in range(5):
                 compound_sweep_4d_su3(U, beta, rng, n_or=3)
-            lf4, _ = lam0_fund_z3_warm_multipass(U)
+            lf4, dt_g, ds_g, a_z3 = z3_twist_anisotropy(U)
             la4 = float(eigsh(build_sparse_4d_adjoint_su3_laplacian(U), k=1, which="SA", tol=1e-6, maxiter=4000, return_eigenvectors=False)[0])
             rc4 = (4.0 / 9.0) * (la4 / lf4)
             rc3 = float(np.mean([spatial_slice_r_cas(U[t_idx, :, :, :, 1:4]) for t_idx in (0, 2)]))
@@ -1154,10 +1203,11 @@ def run_finite_t_casimir(rng):
             for t in range(1, 4):
                 Pt = Pt @ U[t, :, :, :, 0]
             pabs = float(np.abs(np.mean(np.trace(Pt, axis1=-2, axis2=-1) / 3.0)))
-            rc4s.append(rc4); rc3s.append(rc3); splits.append(rc4 - rc3); pabs_l.append(pabs)
+            rc4s.append(rc4); rc3s.append(rc3); splits.append(rc4 - rc3); pabs_l.append(pabs); az3s.append(a_z3)
         ms, es = float(np.mean(splits)), float(np.std(splits, ddof=1) / math.sqrt(len(splits)))
         mp, ep = float(np.mean(pabs_l)), float(np.std(pabs_l, ddof=1) / math.sqrt(len(pabs_l)))
-        print(f"  [4x6^3 b={beta:4.2f}] <|P_t|>={mp:.4f}+-{ep:.4f} | R_Cas(4D)={np.mean(rc4s):.4f} | R_Cas(3D)={np.mean(rc3s):.4f} | diff={ms:+.4f}+-{es:.4f}", flush=True)
+        ma, ea = float(np.mean(az3s)), float(np.std(az3s, ddof=1) / math.sqrt(len(az3s)))
+        print(f"  [4x6^3 b={beta:4.2f}] <|P_t|>={mp:.4f}+-{ep:.4f} | A_Z3={ma:+.4f}+-{ea:.4f} | R_Cas(4D-3D)={ms:+.4f}+-{es:.4f}", flush=True)
     print(f"  Anisotropic 4x6^3 runtime: {time.time() - t0:.2f}s")
 
 
