@@ -1133,23 +1133,32 @@ def spatial_slice_r_cas(U_3d_links, tol=1e-6):
 
 
 def run_finite_t_casimir(rng):
-    """Finite-T 4x6^3 SU(3) 4D-vs-3D spatial-slice Casimir deconfinement split."""
+    """Ensemble 4x6^3 SU(3) Polyakov loop & 4D-vs-3D spatial-slice R_Cas dimensional comparison."""
     t0 = time.time()
-    print("\n=== [8] 4D FINITE-T SU(3) 4D-VS-3D CASIMIR DECONFINEMENT SPLIT (4x6^3) ===", flush=True)
+    print("\n=== [8] ANISOTROPIC 4x6^3 SU(3) POLYAKOV LOOP & 4D-VS-3D R_Cas ENSEMBLE (3 configs/beta) ===", flush=True)
+    print("  Note: The 4D-vs-3D R_Cas difference is primarily a d=4 vs d=3 dimensional shift (also present on 6^4);", flush=True)
+    print("  thermal deconfinement on 4x6^3 is signaled by the Polyakov loop <|P_t|>.", flush=True)
     for beta in (5.40, 5.70, 6.10):
         U = haar_random_sun((4, 6, 6, 6, 4), 3, rng)
         for _ in range(30):
             compound_sweep_4d_su3(U, beta, rng, n_or=3)
-        lf4, _ = lam0_fund_z3_warm_multipass(U)
-        la4 = float(eigsh(build_sparse_4d_adjoint_su3_laplacian(U), k=1, which="SA", tol=1e-6, maxiter=4000, return_eigenvectors=False)[0])
-        rc4 = (4.0 / 9.0) * (la4 / lf4)
-        rc3 = spatial_slice_r_cas(U[0, :, :, :, 1:4])
-        Pt = U[0, :, :, :, 0].copy()
-        for t in range(1, 4):
-            Pt = Pt @ U[t, :, :, :, 0]
-        pabs = float(np.abs(np.mean(np.trace(Pt, axis1=-2, axis2=-1) / 3.0)))
-        print(f"  [4x6^3 b={beta:4.2f}] <|P_t|>={pabs:.4f} | R_Cas(4D)={rc4:.4f} | R_Cas(3D-spatial)={rc3:.4f} | split={rc4-rc3:+.4f}", flush=True)
-    print(f"  Finite-T Casimir runtime: {time.time() - t0:.2f}s")
+        rc4s, rc3s, splits, pabs_l = [], [], [], []
+        for _ in range(3):
+            for _ in range(5):
+                compound_sweep_4d_su3(U, beta, rng, n_or=3)
+            lf4, _ = lam0_fund_z3_warm_multipass(U)
+            la4 = float(eigsh(build_sparse_4d_adjoint_su3_laplacian(U), k=1, which="SA", tol=1e-6, maxiter=4000, return_eigenvectors=False)[0])
+            rc4 = (4.0 / 9.0) * (la4 / lf4)
+            rc3 = float(np.mean([spatial_slice_r_cas(U[t_idx, :, :, :, 1:4]) for t_idx in (0, 2)]))
+            Pt = U[0, :, :, :, 0].copy()
+            for t in range(1, 4):
+                Pt = Pt @ U[t, :, :, :, 0]
+            pabs = float(np.abs(np.mean(np.trace(Pt, axis1=-2, axis2=-1) / 3.0)))
+            rc4s.append(rc4); rc3s.append(rc3); splits.append(rc4 - rc3); pabs_l.append(pabs)
+        ms, es = float(np.mean(splits)), float(np.std(splits, ddof=1) / math.sqrt(len(splits)))
+        mp, ep = float(np.mean(pabs_l)), float(np.std(pabs_l, ddof=1) / math.sqrt(len(pabs_l)))
+        print(f"  [4x6^3 b={beta:4.2f}] <|P_t|>={mp:.4f}+-{ep:.4f} | R_Cas(4D)={np.mean(rc4s):.4f} | R_Cas(3D)={np.mean(rc3s):.4f} | diff={ms:+.4f}+-{es:.4f}", flush=True)
+    print(f"  Anisotropic 4x6^3 runtime: {time.time() - t0:.2f}s")
 
 
 def main():
@@ -1162,7 +1171,7 @@ def main():
     parser.add_argument("--chiral-dirac", action="store_true", help="Banks-Casher staggered Dirac chiral restoration")
     parser.add_argument("--topology-4d", action="store_true", help="8^4 4D SU(2) Wilson flow & O(a^2)-improved Q")
     parser.add_argument("--casimir-4d", action="store_true", help="4D SU(3) & SU(2) zero-GF Casimir spectral ratio R_Cas + invariance check")
-    parser.add_argument("--finite-t-casimir", action="store_true", help="Finite-T 4x6^3 SU(3) 4D-vs-3D Casimir deconfinement split")
+    parser.add_argument("--finite-t-casimir", action="store_true", help="Anisotropic 4x6^3 SU(3) Polyakov loop & 4D-vs-3D spatial-slice R_Cas ensemble")
     parser.add_argument("--blind-audit", action="store_true", help="Zero-hand-picked blind 4D SU(3) 6^4 random-beta/start/twist audit")
     parser.add_argument("--seed", type=int, default=532026, help="Random seed")
     args = parser.parse_args()

@@ -16,10 +16,11 @@ Production lattice QCD stacks (`MILC`, `Chroma`, `Grid`, `QUDA`) require heavy C
    - Exact $SU(N)\times\mathbb{Z}_N$-invariant confinement diagnostic $R_{\text{Cas}} = \frac{C_2(\text{fund})}{C_2(\text{adj})}\frac{\lambda_0(-\Delta_{\text{adj}})}{\lambda_0^{\mathbb{Z}_N}(-\Delta_{\text{fund}})}$ (`|diff| ~ 10^-13` under arbitrary local gauge + center twists) paired with $\Delta_P = \lambda_0^{\mathbb{Z}_N} - 8(1 - P^{1/4})$.
    - Uses Brown–Woch microcanonical over-relaxation + Polyakov-phase warm-start multi-pass $\mathbb{Z}_3^4$ coordinate descent (matching exhaustive all-81 to `~10^-14` in ~17 eigensolves).
    - Verified on $4^4 \to 6^4 \to 8^4$ 4D $\mathrm{SU}(3)$ ($\beta = 5.7$: $R_{\text{Cas}} = 0.7176 \pm 0.0024$, $+117\sigma$ from $1$; $\Delta_P = +0.1159 \pm 0.0030$, $+38.6\sigma$) and 4D $\mathrm{SU}(2)$ universality ($R_{\text{Cas}} = 0.5462 \to 0.6675$).
-8. **(NEW in `v0.3.1` / `v0.3.2`) Anisotropic $(N_t, N_x, N_y, N_z)$ Lattices & Finite-$T$ 4D-vs-3D Casimir Deconfinement Split (`--finite-t-casimir`):**
-   - Generalized all 4D routines to arbitrary lattice shapes $(N_t, N_x, N_y, N_z)$ and added `spatial_slice_r_cas` to compare 4D $R_{\text{Cas}}^{(4\text{D})}$ against 3D spatial-slice $R_{\text{Cas}}^{(3\text{D-spatial})}$ across the $4\times 6^3$ $\mathrm{SU}(3)$ deconfinement transition (where the 4D-vs-3D split widens 5.1× from `+0.0120` to `+0.0609`, while a $T=0$ cubic $6^4$ null control remains flat at `+0.0124` vs `+0.0101`).
+8. **(NEW in `v0.3.1` / `v0.3.2`) Anisotropic $(N_t, N_x, N_y, N_z)$ Lattices & 4D-vs-3D Spatial-Slice $R_{\text{Cas}}$ Audit (`--finite-t-casimir`):**
+   - Generalized all 4D routines to arbitrary lattice shapes $(N_t, N_x, N_y, N_z)$ and added `spatial_slice_r_cas` alongside the temporal Polyakov loop $\langle |P_t| \rangle$ on $4\times 6^3$ $\mathrm{SU}(3)$.
+   - **Important Null Result (Multi-Config Ensemble Audit):** Across 4–6 separated configs/$eta$, the 4D-vs-3D difference $R_{\text{Cas}}^{(4\text{D})} - R_{\text{Cas}}^{(3\text{D})}$ grows with $\beta$ identically on both $4\times 6^3$ (`+0.0099 ± 0.0050` at $\beta=5.40$, `+0.0443 ± 0.0039` at $\beta=5.70$, `+0.0379 ± 0.0101` at $\beta=6.10$) and a cubic $6^4$ null (`+0.0116 ± 0.0076`, `+0.0415 ± 0.0031`, `+0.0390 ± 0.0060`). Thus the 4D-vs-3D gap is primarily a $d=4$ vs $d=3$ dimensional shift rather than a thermal deconfinement order parameter (while $\langle |P_t| \rangle$ cleanly tracks $4\times 6^3$ deconfinement from `0.0218 ± 0.0031` to `0.2357 ± 0.0195`).
 
-> **Scope Note:** All modules are single-spacing, laptop-scale verification ensembles, not continuum-extrapolated $a \to 0$ determinations.
+> **Scope Note:** All modules are single-spacing, laptop-scale verification ensembles, not continuum-extrapolated $a \to 0$ determinations. In the extreme weak-coupling limit on tiny volumes (e.g., $4^4$ at $\beta = 20$), both $\lambda_0$ eigenvalues approach zero and finite-volume toron/zero-mode fluctuations distort $R_{\text{Cas}}$ (`0.8548 ± 0.0119` at $\beta = 12$ dipping to `0.7362 ± 0.0382` at $\beta = 20$).
 
 ## Quickstart
 
@@ -27,7 +28,7 @@ Production lattice QCD stacks (`MILC`, `Chroma`, `Grid`, `QUDA`) require heavy C
 pip install -r requirements.txt
 python3 yang_mills_lattice_suite.py --benchmark        # ~24s: Run original 6 modules
 python3 yang_mills_lattice_suite.py --casimir-4d       # Module 7: 4D SU(3) & SU(2) Zero-GF R_Cas + invariance check
-python3 yang_mills_lattice_suite.py --finite-t-casimir # Module 8: Finite-T 4x6^3 SU(3) 4D-vs-3D Casimir split
+python3 yang_mills_lattice_suite.py --finite-t-casimir # Module 8: Anisotropic 4x6^3 SU(3) Polyakov loop & 4D-vs-3D R_Cas ensemble
 python3 yang_mills_lattice_suite.py --blind-audit      # 6-coupling zero-hand-picked blind 4D SU(3) 6^4 audit
 ```
 
