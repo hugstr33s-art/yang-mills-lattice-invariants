@@ -55,6 +55,12 @@ Individual modules: `--vortex-ablation`, `--large-nc`, `--z3-polyakov`, `--dyson
 - Y. Y. Atas, E. Bogomolny, O. Giraud & G. Roux, *Phys. Rev. Lett.* **110**, 084101 (2013).
 - T. Banks & A. Casher, *Nucl. Phys. B* **169**, 103 (1980).
 
+## Passes 91–95: Heat-Kernel Frustration Dimension, Complexified Twist & Petermann Inversion
+
+- **Heat-Kernel Frustration Dimension ($4\times 6^3$, 6-config ensemble vs. $6^4$ zero-$T$ null):** On 3D slices of 4D SU(3), confinement ($\beta = 5.40, |P| = 0.011$) opens a covariant-Laplacian mass gap (`λ_0 = 1.156`) and inflates heat-kernel effective dimension to **`d_eff = 11.58 ± 0.04` (sp) / `11.42 ± 0.13` (tm)** (matching 2D frustrated Spin Glasses!). Deconfinement ($\beta = 6.10, |P| = 0.685$) collapses it to `3.60 ± 0.01` (sp) vs. `3.19 ± 0.03` (tm), yielding a **`+12.4σ` zero-denominator anisotropy (`+0.411 ± 0.033`)** while both $6^4$ nulls stay within `±1.2σ`.
+- **Complexified Gauge-Covariant Twist $L_U(\theta_R + i g)$ & First-Order Hysteresis at $\beta_c = 5.70$:** Unfreezing boundary twist into $\mathbb{C}$ rotates the Complex Mobility Angle $\Phi = \arctan(\chi_I / \chi_R)$ up by nearly `+50°` in the confined phase (`14.5° → 64.2°`). Right at $\beta_c = 5.70$, switching from hot (confined) to cold (deconfined) collapses `d_sp` (`11.74 → 4.20`) and jumps complex-angle anisotropy `Phi(tm − sp)` **24×** (`+1.36° → +32.20°`).
+- **The Petermann Inversion (Class II Confinement vs. Class I Anderson Localization):** Under imaginary twist $g = 1.5$, confined SU(3) *explodes* biorthogonal Petermann non-orthogonality (`K_sp_med = 5.76–7.14`, `p90 = 14.47–39.51`) vs. deconfined (`K_sp_med = 1.96–2.41`, `p90 = 3.66–9.72`), dropping 2.4×–2.6× across $\beta_c = 5.70$ hysteresis. Mechanistic audit proves infrared SU(3) modes remain **spatially delocalized** (`N·IPR = 1.97–2.00` confined vs. `1.70–1.74` deconfined) while confinement compresses infrared level spacing `⟨ΔE⟩` **2.5×** (`0.0681 → 0.0267`)—proving confinement is frustrated Exceptional-Point crowding (Class II), distinct from site-isolated Anderson localization (Class I, `K → 1`).
+
 ## Companion Zero-HPC Labs
 
 - **[turbulence-cascade-invariants](https://github.com/hugstr33s-art/turbulence-cascade-invariants)** ([DOI: 10.5281/zenodo.25108947](https://doi.org/10.5281/zenodo.25108947)) — Scale-safe, zero-extra-FFT algebraic 3D Subgrid-Scale (SGS) turbulence models from exact Cayley–Hamilton vortex-stretching invariants.
