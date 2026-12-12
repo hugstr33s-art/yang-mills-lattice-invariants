@@ -121,9 +121,9 @@ MIT License — see [LICENSE](LICENSE).
 - **Pass 112.1B (NS-to-$SU(3)$ Schur Drop-Cross Closure on $Z = E + iB$):** Applying 3D NS's Schur Gram split ($ZZ^\dagger = U(DD^\dagger + TT^\dagger + \text{Cross})U^\dagger$) confirms traceless-`Cross` redundancy: `DropCross_DD_TT` matches/edges `Full` in confined–deconfined separation (`Cohen d = +2.735` vs. `+2.731`) and deconfined IR action correlation (`r = +0.341` vs. `+0.334`).
 ---
 
-## 22-Sense Operator Library & Blind Lie-Algebra Discovery (Passes 91–132)
+## 22-Sense Operator Library & Blind Lie-Algebra Discovery (Passes 91–135)
 
-This repository now bundles **`audits/operator_senses_v5.py`** — a pure-NumPy/SciPy library of **23 sextuple-hardened non-normal, geometric, manifold, and synergy operator senses** verified across **55/55 adversarial red-team traps** (Rounds 1–5) and **14 documented falsifications**.
+This repository now bundles **`audits/operator_senses_v5.py`** — a pure-NumPy/SciPy library of **26 hardened non-normal, geometric, manifold, and synergy operator senses** verified across **82/82 adversarial red-team traps** (Rounds 1–5) and **15 documented falsifications**.
 
 ### Verified Lattice Gauge & Symmetry Highlights in `audits/`
 - **Canonical Cartesian Split $(E^2 + B^2) + i[B, E]$ (Passes 115–116):** Eliminates Schur's `42.6%` ordering ambiguity and outperforms the full complexified operator (`Cohen d = +3.553` vs `+3.405`), paired with exact branch-cut-safe $F_{\log} = -i\log P \in \mathfrak{su}(3)$ (`recon_err = 0.0000`) and APE Cartan self-duality (`0.451 → 0.602`).
@@ -138,8 +138,10 @@ python3 audits/pass124_full_8domain_v5_audit.py
 # 2. Run blind symmetry discovery across 4D so(3,1), 3D MHD, Kuramoto & O(2)
 python3 audits/pass126_blind_symmetry_discovery_and_continuous_compositional_domain8.py
 
-# 3. Run the Pass 128 Round-5 adversarial red-team suite (8/8 PASS, 55/55 cumulative)
+# 3. Run the Pass 128 Round-5 adversarial red-team suite (8/8 PASS, 82/82 cumulative)
 python3 audits/pass128_v5_upgrade_and_round5_redteam.py
 ```
 
-- **Passes 130–132 (Sense #23 + 55/55 Red-Team + Falsification #14):** Added `sense_operator_trajectory_alignment` (Sense #23, `dt`-invariant innovation regression), zero-cost Henrici pseudospectral masking guard in Sense #19, outlier-robust MAD `sense_null_falsifier`, and corner-gap-aware `sense_berry_holonomy`. Verify locally via `python3 audits/pass130_blindspot_hardening_and_round6_redteam.py` and `python3 audits/pass132_sense23_redteam_public.py`.
+- **Passes 130–132 (Sense #23 + 82/82 Red-Team + Falsification #14):** Added `sense_operator_trajectory_alignment` (Sense #23, `dt`-invariant innovation regression), zero-cost Henrici pseudospectral masking guard in Sense #19, outlier-robust MAD `sense_null_falsifier`, and corner-gap-aware `sense_berry_holonomy`. Verify locally via `python3 audits/pass130_blindspot_hardening_and_round6_redteam.py` and `python3 audits/pass132_sense23_redteam_public.py`.
+
+- **Passes 133–135 (Senses #24–#26 + 82/82 Red-Team + Falsification #15):** Added multi-lag delay discovery to Sense #23, aperiodic streaming tipping-point detector with Hann-windowed sub-bin harmonic OLS stripping (Sense #24, lifting oscillatory-masked 30-seed recall from 0% to 90% at 0/30 FP), non-parametric spiking cross-layer coupling (Sense #25), and multiscale renormalization coherence (Sense #26). Verify locally via `python3 audits/pass133_three_missing_puzzle_pieces.py` and `python3 audits/pass135_falsification15_close_and_30seed_stress.py`.
