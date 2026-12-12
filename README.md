@@ -4,7 +4,7 @@
 
 A self-contained, zero-HPC **pure-NumPy/SciPy lattice gauge theory laboratory** for non-Abelian $\mathrm{SU}(N)$ Yang–Mills theory ($N = 2, 3, 4$) in $2+1\mathrm{D}$ and $4\mathrm{D}$.
 
-Production lattice QCD stacks (`MILC`, `Chroma`, `Grid`, `QUDA`) require heavy C++/CUDA MPI builds. This single-file Python module reproduces seven foundational non-perturbative Yang–Mills invariants on a standard laptop CPU, complete with delete-1 jackknife / SEM error bars, live null baselines, and a zero-hand-picked `--blind-audit` mode:
+Production lattice QCD stacks (`MILC`, `Chroma`, `Grid`, `QUDA`) require heavy C++/CUDA MPI builds. This single-file Python module reproduces eight foundational non-perturbative Yang–Mills invariants on a standard laptop CPU, complete with delete-1 jackknife / SEM error bars, live null baselines, and a zero-hand-picked `--blind-audit` mode:
 
 1. **Asymptotic $\mathbb{Z}_2$ Center-Vortex Ablation ($12^3$ $\mathrm{SU}(2)$, Exact Multi-Hit):** Exact local $4\times 4$ eigen-maximized Direct Maximal Center Gauge (DMCG) paired with unbiased Parisi–Petronzio–Rapuano analytic multi-hit link integration (`Full = 0.2232 ± 0.0389`, 5.7σ; pure $\mathbb{Z}_2$ retains **96.0%** of $R = 3$ string tension; Vortex-Removed collapses to zero; adjoint $j=1$ exhibits exact `0.000000` $N$-ality blindness).
 2. **Large-$N_c$ ’t Hooft & Casimir Scaling + $\mathrm{SU}(4)$ $k=2$ String:** Vectorized Cabibbo–Marinari heatbath across $\mathrm{SU}(2) \to \mathrm{SU}(3) \to \mathrm{SU}(4)$ tracking exact adjoint Casimir scaling $2N_c^2/(N_c^2 - 1)$ and the $\mathrm{SU}(4)$ antisymmetric $k=2$ di-quark string (`1.371 ± 0.020`).
@@ -12,10 +12,12 @@ Production lattice QCD stacks (`MILC`, `Chroma`, `Grid`, `QUDA`) require heavy C
 4. **Dyson Threefold Way in the 3D Covariant Laplacian ($-\Delta_U$) + Live Haar-Random Null Audit:** Realizes $\mathbb{Z}_2$ (**GOE**), $\mathrm{SU}(3)$ (**GUE**), and $\mathrm{SU}(2)$ (**GSE**) within $1\sigma$ and audits each live against an exact Haar-random ($\beta = 0$) baseline.
 5. **Banks–Casher Staggered Dirac Chiral Restoration:** Demonstrates near-zero mode condensation $\pi\rho(0)$ and chiral gap opening across finite-$T$ $\mathrm{SU}(3)$ deconfinement (**28.5×** gap jump) and zero-temperature $\mathrm{SU}(2)$ center-vortex removal (**2.5×** gap jump).
 6. **$4\mathrm{D}$ $\mathrm{SU}(2)$ Wilson Gradient Flow & $O(a^2)$-Improved Topology ($8^4$):** Gradient cooling and $F_{\mu\nu}^{\mathrm{imp}} = \frac{4}{3} C_{1\times 1} - \frac{1}{12} C_{2\times 2}$ with cooling-plateau tracking.
-7. **(NEW in `v0.3.0`) Zero-Gauge-Fixing 4D Casimir Spectral Ratio $R_{\text{Cas}}$ (`--casimir-4d`) & Blind Random-$\beta$/Start/Twist Audit (`--blind-audit`):**
+7. **Zero-Gauge-Fixing 4D Casimir Spectral Ratio $R_{\text{Cas}}$ (`--casimir-4d`) & Blind Random-$\beta$/Start/Twist Audit (`--blind-audit`):**
    - Exact $SU(N)\times\mathbb{Z}_N$-invariant confinement diagnostic $R_{\text{Cas}} = \frac{C_2(\text{fund})}{C_2(\text{adj})}\frac{\lambda_0(-\Delta_{\text{adj}})}{\lambda_0^{\mathbb{Z}_N}(-\Delta_{\text{fund}})}$ (`|diff| ~ 10^-13` under arbitrary local gauge + center twists) paired with $\Delta_P = \lambda_0^{\mathbb{Z}_N} - 8(1 - P^{1/4})$.
    - Uses Brown–Woch microcanonical over-relaxation + Polyakov-phase warm-start multi-pass $\mathbb{Z}_3^4$ coordinate descent (matching exhaustive all-81 to `~10^-14` in ~17 eigensolves).
    - Verified on $4^4 \to 6^4 \to 8^4$ 4D $\mathrm{SU}(3)$ ($\beta = 5.7$: $R_{\text{Cas}} = 0.7176 \pm 0.0024$, $+117\sigma$ from $1$; $\Delta_P = +0.1159 \pm 0.0030$, $+38.6\sigma$) and 4D $\mathrm{SU}(2)$ universality ($R_{\text{Cas}} = 0.5462 \to 0.6675$).
+8. **(NEW in `v0.3.1` / `v0.3.2`) Anisotropic $(N_t, N_x, N_y, N_z)$ Lattices & Finite-$T$ 4D-vs-3D Casimir Deconfinement Split (`--finite-t-casimir`):**
+   - Generalized all 4D routines to arbitrary lattice shapes $(N_t, N_x, N_y, N_z)$ and added `spatial_slice_r_cas` to compare 4D $R_{\text{Cas}}^{(4\text{D})}$ against 3D spatial-slice $R_{\text{Cas}}^{(3\text{D-spatial})}$ across the $4\times 6^3$ $\mathrm{SU}(3)$ deconfinement transition (where the 4D-vs-3D split widens 5.1× from `+0.0120` to `+0.0609`, while a $T=0$ cubic $6^4$ null control remains flat at `+0.0124` vs `+0.0101`).
 
 > **Scope Note:** All modules are single-spacing, laptop-scale verification ensembles, not continuum-extrapolated $a \to 0$ determinations.
 
@@ -23,12 +25,13 @@ Production lattice QCD stacks (`MILC`, `Chroma`, `Grid`, `QUDA`) require heavy C
 
 ```bash
 pip install -r requirements.txt
-python3 yang_mills_lattice_suite.py --benchmark        # Run original 6 modules (~20s)
-python3 yang_mills_lattice_suite.py --casimir-4d       # Run Module 7: 4D SU(3) & SU(2) Zero-GF R_Cas + invariance check
-python3 yang_mills_lattice_suite.py --blind-audit      # Run 6-coupling zero-hand-picked blind 4D SU(3) 6^4 audit
+python3 yang_mills_lattice_suite.py --benchmark        # ~24s: Run original 6 modules
+python3 yang_mills_lattice_suite.py --casimir-4d       # Module 7: 4D SU(3) & SU(2) Zero-GF R_Cas + invariance check
+python3 yang_mills_lattice_suite.py --finite-t-casimir # Module 8: Finite-T 4x6^3 SU(3) 4D-vs-3D Casimir split
+python3 yang_mills_lattice_suite.py --blind-audit      # 6-coupling zero-hand-picked blind 4D SU(3) 6^4 audit
 ```
 
-Individual `v0.2.0` modules: `--vortex-ablation`, `--large-nc`, `--z3-polyakov`, `--dyson-triad`, `--chiral-dirac`, `--topology-4d` (plus optional `--seed`).
+Individual modules: `--vortex-ablation`, `--large-nc`, `--z3-polyakov`, `--dyson-triad`, `--chiral-dirac`, `--topology-4d` (plus optional `--seed`).
 
 ## References
 
@@ -42,6 +45,11 @@ Individual `v0.2.0` modules: `--vortex-ablation`, `--large-nc`, `--z3-polyakov`,
 - M. Lüscher, *JHEP* **08**, 071 (2010).
 - Y. Y. Atas, E. Bogomolny, O. Giraud & G. Roux, *Phys. Rev. Lett.* **110**, 084101 (2013).
 - T. Banks & A. Casher, *Nucl. Phys. B* **169**, 103 (1980).
+
+## Companion Zero-HPC Labs
+
+- **[turbulence-cascade-invariants](https://github.com/hugstr33s-art/turbulence-cascade-invariants)** ([DOI: 10.5281/zenodo.25108947](https://doi.org/10.5281/zenodo.25108947)) — Scale-safe, zero-extra-FFT algebraic 3D Subgrid-Scale (SGS) turbulence models from exact Cayley–Hamilton vortex-stretching invariants.
+- **[neumann-weil-lift](https://github.com/hugstr33s-art/neumann-weil-lift)** ([DOI: 10.5281/zenodo.25108871](https://doi.org/10.5281/zenodo.25108871)) — Uncapped Neumann Laplacian spectral lift & Rank-Deflated Chebyshev–Weil matrix pencil for $L$-function zeros and elliptic-curve BSD ranks (up to Rank 4) directly from finite prime tables.
 
 ## Credits & Authorship
 

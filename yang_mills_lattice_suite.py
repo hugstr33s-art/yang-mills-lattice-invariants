@@ -660,7 +660,7 @@ def run_topology_4d(rng):
 
 # =============================================================================
 # 7. ZERO-GAUGE-FIXING 4D CASIMIR SPECTRAL RATIO R_Cas & BLIND AUDIT (v0.3.1)
-#    Eqs. 108, 110, 113, 116: SU(3) & SU(2) 4D Covariant Laplacians +
+#    SU(3) & SU(2) 4D Covariant Laplacians +
 #    Brown-Woch Over-Relaxation + Polyakov-Warm-Start Multi-Pass Z_N^4 Descent
 # =============================================================================
 _GM_SU3 = np.array([
@@ -915,7 +915,7 @@ def ground_state_lam_and_ipr(H, V, Nc, tol=1e-6):
 
 def lam0_fund_z3_warm_multipass(U, tol=1e-6):
     """
-    Eq. 116: Zero-Gauge-Fixing Z_3^4 global ground state via Polyakov-phase warm-start
+    Zero-Gauge-Fixing Z_3^4 global ground state via Polyakov-phase warm-start
     followed by multi-pass coordinate descent (matches exhaustive all-81 to ~1e-14).
     """
     dims = U.shape[:4]; V = int(np.prod(dims))
@@ -980,7 +980,7 @@ def lam0_fund_z2_zero_gf(U, tol=1e-6):
 def run_casimir_4d(rng):
     """Module 7: Zero-GF 4D SU(3) & SU(2) Casimir Spectral Ratio R_Cas + Exact Invariance Check."""
     t0 = time.time()
-    print("\n=== [7] 4D ZERO-GAUGE-FIXING CASIMIR SPECTRAL RATIO R_Cas (Eqs. 110, 113, 116) ===")
+    print("\n=== [7] 4D ZERO-GAUGE-FIXING CASIMIR SPECTRAL RATIO R_Cas ===", flush=True)
     # (A) Exact SU(3) x Z_3 invariance check on 4^4
     U0 = haar_random_sun((4, 4, 4, 4, 4), 3, rng)
     for _ in range(15):
@@ -1069,7 +1069,7 @@ def run_blind_audit(seed=7601, n_betas=6):
 
 
 def spatial_slice_r_cas(U_3d_links, tol=1e-6):
-    """Eq. 118 helper: Zero-GF 3D spatial-slice R_Cas^(spatial) on a single time slice (Nx, Ny, Nz, 3, 3, 3)."""
+    """Zero-GF 3D spatial-slice R_Cas^(spatial) on a single time slice (Nx, Ny, Nz, 3, 3, 3)."""
     dims = U_3d_links.shape[:3]
     V = int(np.prod(dims))
     idx = np.arange(V, dtype=np.int32).reshape(dims)
@@ -1133,9 +1133,9 @@ def spatial_slice_r_cas(U_3d_links, tol=1e-6):
 
 
 def run_finite_t_casimir(rng):
-    """Eq. 118: Finite-T 4x6^3 SU(3) deconfinement & magnetic-confinement split vs T=0 cubic null."""
+    """Finite-T 4x6^3 SU(3) 4D-vs-3D spatial-slice Casimir deconfinement split."""
     t0 = time.time()
-    print("\n=== [8] 4D FINITE-T SU(3) DECONFINEMENT SPLIT (4x6^3 vs 6^4 NULL | Eq. 118) ===")
+    print("\n=== [8] 4D FINITE-T SU(3) 4D-VS-3D CASIMIR DECONFINEMENT SPLIT (4x6^3) ===", flush=True)
     for beta in (5.40, 5.70, 6.10):
         U = haar_random_sun((4, 6, 6, 6, 4), 3, rng)
         for _ in range(30):
@@ -1148,12 +1148,12 @@ def run_finite_t_casimir(rng):
         for t in range(1, 4):
             Pt = Pt @ U[t, :, :, :, 0]
         pabs = float(np.abs(np.mean(np.trace(Pt, axis1=-2, axis2=-1) / 3.0)))
-        print(f"  [4x6^3 b={beta:4.2f}] <|P_t|>={pabs:.4f} | R_Cas(4D)={rc4:.4f} | R_Cas(3D-spatial)={rc3:.4f} | split={rc4-rc3:+.4f}")
+        print(f"  [4x6^3 b={beta:4.2f}] <|P_t|>={pabs:.4f} | R_Cas(4D)={rc4:.4f} | R_Cas(3D-spatial)={rc3:.4f} | split={rc4-rc3:+.4f}", flush=True)
     print(f"  Finite-T Casimir runtime: {time.time() - t0:.2f}s")
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Pure-NumPy/SciPy SU(N) Yang-Mills Lattice Laboratory (v0.3.1)")
+    parser = argparse.ArgumentParser(description="Pure-NumPy/SciPy SU(N) Yang-Mills Lattice Laboratory (v0.3.2)")
     parser.add_argument("--benchmark", action="store_true", help="Run all 6 Yang-Mills benchmark suites")
     parser.add_argument("--vortex-ablation", action="store_true", help="12^3 SU(2) DMCG asymptotic vortex ablation")
     parser.add_argument("--large-nc", action="store_true", help="SU(2)->SU(3)->SU(4) 't Hooft, Casimir & k=2 string")
@@ -1162,7 +1162,7 @@ def main():
     parser.add_argument("--chiral-dirac", action="store_true", help="Banks-Casher staggered Dirac chiral restoration")
     parser.add_argument("--topology-4d", action="store_true", help="8^4 4D SU(2) Wilson flow & O(a^2)-improved Q")
     parser.add_argument("--casimir-4d", action="store_true", help="4D SU(3) & SU(2) zero-GF Casimir spectral ratio R_Cas + invariance check")
-    parser.add_argument("--finite-t-casimir", action="store_true", help="Finite-T 4x6^3 SU(3) 4D-vs-3D Casimir deconfinement split (Eq. 118)")
+    parser.add_argument("--finite-t-casimir", action="store_true", help="Finite-T 4x6^3 SU(3) 4D-vs-3D Casimir deconfinement split")
     parser.add_argument("--blind-audit", action="store_true", help="Zero-hand-picked blind 4D SU(3) 6^4 random-beta/start/twist audit")
     parser.add_argument("--seed", type=int, default=532026, help="Random seed")
     args = parser.parse_args()
