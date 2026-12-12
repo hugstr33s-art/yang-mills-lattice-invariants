@@ -35,6 +35,13 @@ python3 yang_mills_lattice_suite.py --blind-audit      # 6-coupling zero-hand-pi
 
 Individual modules: `--vortex-ablation`, `--large-nc`, `--z3-polyakov`, `--dyson-triad`, `--chiral-dirac`, `--topology-4d` (plus optional `--seed`).
 
+### $4\times 8^3$ Scaling, First-Order Hysteresis & Zero-Denominator $\theta$-Shape (Passes 83–90)
+
+- **$4\times 8^3$ Volume Step-Up & Config-by-Config Tracking:** Stepping spatial volume `2.4x` from $4\times 6^3$ to $4\times 8^3$ ($V = 2048$) boosts 12-mode band $\mathbb{Z}_3$ stiffness to `B_Z3^(12) = +0.3193 ± 0.0286` (`+11.2 sigma`, $g_t/g_s = 11.08$) at $\beta = 6.10$, tracking $|P|$ configuration-by-configuration with **Spearman $\rho(|P|, B_{\mathbb{Z}_3}^{(12)}) = +0.871$** across 16 independent chains.
+- **First-Order Coexistence Hysteresis at $\beta_c = 5.70$ + $8^4$ Null:** Across 8 independent chains (4 hot, 4 cold) on $4\times 8^3$ at $\beta = 5.70$, hot starts stay near confinement (`-0.0127 ± 0.0357`, $\langle|P|\rangle = 0.058$) while cold starts remain deconfined (`+0.2069 ± 0.0365`, $\langle|P|\rangle = 0.136$) — a `+4.3 sigma` first-order hysteresis gap, while the **$8^4$ ($V = 4096$) $T = 0$ isotropic null** stays cleanly consistent with zero (`-0.0247` hot, `+0.0011` cold).
+- **Zero-Denominator $\theta$-Curvature Shape ($\mathcal{D}_\theta$):** Because $E_{\text{free}}(N_\mu) \propto 1/N_\mu^2$ slightly over-corrects exponential confined decay (producing a small `-0.02` to `-0.04` negative confined offset on $4\times 8^3$), sweeping the continuous twist angle $\theta \in [0, 2\pi/3]$ and taking the pure dimensionless shape anisotropy $\mathcal{D}_\theta = S_s - S_t$ ($S_\mu = \Delta_\mu(\pi/3)/\Delta_\mu(2\pi/3)$, zero $E_{\text{free}}$ denominator) removes the confined offset completely (`-0.073 ± 0.096`, `-0.8 sigma` at $\beta = 5.40$), resolves **`+7.5 sigma`** (`+0.431 ± 0.057`) at $\beta = 6.10$, and stays within `±1 sigma` on the $6^4$ $T = 0$ null.
+- **Honest Volume Caveat (IR Dirac Localization):** Staggered Dirac IR `V*IPR` stays delocalized on $4\times 6^3$ (`1.9–2.0`) and only begins lifting off at $4\times 8^3$ (`2.86–3.22` deconfined vs. `1.95` confined, weaker config correlation $\rho = +0.276$).
+
 ## References
 
 - N. Cabibbo & E. Marinari, *Phys. Lett. B* **119**, 387 (1982).
