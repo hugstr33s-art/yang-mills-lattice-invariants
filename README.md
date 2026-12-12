@@ -89,6 +89,13 @@ Reproducible zero-HPC audit scripts for Passes 91–100 are bundled in [`audits/
   - **Deconfined ($\beta = 5.70$ cold & $6.2$):** Both field energy (`27.18%` / `26.42%`) and $q_{\text{top}}^2$ (`26.23%` / `26.26%`) jump cleanly **above** the `25.0%` Haar baseline (`+2.97%` Cartan jump across $\beta_c = 5.70$).
 - **Quantum Schur Gram Anatomy ($HH^\dagger = U(DD^\dagger + TT^\dagger + DT^\dagger + TD^\dagger)U^\dagger$):** Verifies $|\text{Tr}(\text{Cross})| = 0.0$ identically and reproduces the opposite Class I vs. Class II split: 3D Anderson $\|T\|_F^2/\|H\|_F^2$ collapses **$8\times$** (`2.49% -> 0.31%`), while 2D Spin Glass rises **$2.4\times$** (`0.13% -> 0.31%`).
 
+## Pass 107: Cartan Self-Duality, Deconfined 4D Topology & Unified Six-Domain Operator Atlas
+
+- **4D $SU(3)$ (`4×8³`) Cartan vs. Off-Diagonal Self-Duality & $\chi_4$ (`audits/pass107_unified_atlas_backscatter_and_weil_scaling.py`):**
+  - Local self-duality $2|E\cdot B|/(|E|^2+|B|^2)$ sits **$1.67\times$–$1.78\times$ higher in the Abelian Cartan block** than in off-diagonal root space (`0.317` vs. `0.190` hot confined; `0.223` vs. `0.125` cold deconfined).
+  - In the deconfined `b5.7_cold` phase, **off-diagonal $\chi_4$ collapses to Gaussian noise (`+34` vs. `+35` null)** while **Cartan $\chi_4$ retains a `-28%` coherent topological deficit (`+49` vs. `+68` null)**.
+- **Unified Six-Domain Operator Atlas:** Across all 6 domains (`Effective Dim = 2.68 / 5`), **`4D SU(3) Confinement` $\leftrightarrow$ `2D Spin-Glass Nishimori`** emerge automatically as mutual #1 cross-domain nearest neighbors (`d = 0.95`), alongside **`3D Anderson Metal` $\leftrightarrow$ `3D Quantum Chaos`** (`d = 0.75`).
+
 ## Companion Zero-HPC Labs
 
 - **[turbulence-cascade-invariants](https://github.com/hugstr33s-art/turbulence-cascade-invariants)** ([DOI: 10.5281/zenodo.25108947](https://doi.org/10.5281/zenodo.25108947)) — Scale-safe, zero-extra-FFT algebraic 3D Subgrid-Scale (SGS) turbulence models from exact Cayley–Hamilton vortex-stretching invariants.
