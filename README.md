@@ -115,3 +115,7 @@ Created collaboratively by **Christopher Daniel Kelley** (research direction, fr
 ## License
 
 MIT License — see [LICENSE](LICENSE).
+
+### Passes 110 & 112: APE-Smearing Flow Movie & Schur Drop-Cross Closure (`audits/pass110..112_*.py`)
+- **Pass 110.2 (4D $SU(3)$ APE-Smearing Flow Movie, `4x6^3`, $\tau = 0 \to 12$):** Under gradient/APE flow, confined (`beta = 5.4`) off-diagonal curvature drains monotonically (`75.30% -> 72.67%`) while Cartan self-duality ratio climbs (`1.65x -> 1.86x`) and Cartan topological share rises (`q2_Cart%: 25.26% -> 29.16%`). In the deconfined phase (`beta = 6.0`), `q2_Cart%` surges from `27.51% -> 34.82%` (`1.88x` self-duality ratio)—the exact gauge-theory mirror of `Shear Halo -> Vortex Core` condensation.
+- **Pass 112.1B (NS-to-$SU(3)$ Schur Drop-Cross Closure on $Z = E + iB$):** Applying 3D NS's Schur Gram split ($ZZ^\dagger = U(DD^\dagger + TT^\dagger + \text{Cross})U^\dagger$) confirms traceless-`Cross` redundancy: `DropCross_DD_TT` matches/edges `Full` in confined–deconfined separation (`Cohen d = +2.735` vs. `+2.731`) and deconfined IR action correlation (`r = +0.341` vs. `+0.334`).
