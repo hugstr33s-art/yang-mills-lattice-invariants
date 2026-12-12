@@ -1136,7 +1136,7 @@ def spatial_slice_r_cas(U_3d_links, tol=1e-6):
 def z3_twist_anisotropy(U, tol=1e-6):
     """
     Zero-Gauge-Fixing Temporal-vs-Spatial Z_3 Twist-Gap Anisotropy:
-      A_Z3 = Delta_lam0^(t) - Delta_lam0^(s)
+      A_Z3_norm = Delta_lam0^(t)/E_free(N_t) - mean_{s} Delta_lam0^(s)/E_free(N_s)
     Exact SU(3) x Z_3 invariant with an exact hypercubic symmetry null (<A_Z3> = 0 on L^4).
     """
     dims = U.shape[:4]
@@ -1176,9 +1176,10 @@ def z3_twist_anisotropy(U, tol=1e-6):
             Ut[tuple(sl)] *= np.exp(-2j * np.pi * k / 3)
             l_tw.append(float(eigsh(build_sparse_4d_sun_laplacian(Ut, 3), k=1, which="SA", tol=tol, maxiter=4000, return_eigenvectors=False)[0]))
         gaps.append(min(l_tw) - best_lf)
-    dt_gap = gaps[0]
-    ds_gap = float(np.mean(gaps[1:]))
-    return best_lf, dt_gap, ds_gap, dt_gap - ds_gap
+    e_free = [2.0 * (1.0 - math.cos(2.0 * math.pi / (3.0 * d))) for d in dims]
+    nt = gaps[0] / e_free[0]
+    ns = float(np.mean([gaps[mu] / e_free[mu] for mu in (1, 2, 3)]))
+    return best_lf, nt, ns, nt - ns
 
 
 def run_finite_t_casimir(rng):
@@ -1207,7 +1208,7 @@ def run_finite_t_casimir(rng):
         ms, es = float(np.mean(splits)), float(np.std(splits, ddof=1) / math.sqrt(len(splits)))
         mp, ep = float(np.mean(pabs_l)), float(np.std(pabs_l, ddof=1) / math.sqrt(len(pabs_l)))
         ma, ea = float(np.mean(az3s)), float(np.std(az3s, ddof=1) / math.sqrt(len(az3s)))
-        print(f"  [4x6^3 b={beta:4.2f}] <|P_t|>={mp:.4f}+-{ep:.4f} | A_Z3={ma:+.4f}+-{ea:.4f} | R_Cas(4D-3D)={ms:+.4f}+-{es:.4f}", flush=True)
+        print(f"  [4x6^3 b={beta:4.2f}] <|P_t|>={mp:.4f}+-{ep:.4f} | A_Z3_norm={ma:+.4f}+-{ea:.4f} | R_Cas(4D-3D)={ms:+.4f}+-{es:.4f}", flush=True)
     print(f"  Anisotropic 4x6^3 runtime: {time.time() - t0:.2f}s")
 
 
