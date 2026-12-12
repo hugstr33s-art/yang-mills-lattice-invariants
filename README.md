@@ -119,3 +119,25 @@ MIT License — see [LICENSE](LICENSE).
 ### Passes 110 & 112: APE-Smearing Flow Movie & Schur Drop-Cross Closure (`audits/pass110..112_*.py`)
 - **Pass 110.2 (4D $SU(3)$ APE-Smearing Flow Movie, `4x6^3`, $\tau = 0 \to 12$):** Under gradient/APE flow, confined (`beta = 5.4`) off-diagonal curvature drains monotonically (`75.30% -> 72.67%`) while Cartan self-duality ratio climbs (`1.65x -> 1.86x`) and Cartan topological share rises (`q2_Cart%: 25.26% -> 29.16%`). In the deconfined phase (`beta = 6.0`), `q2_Cart%` surges from `27.51% -> 34.82%` (`1.88x` self-duality ratio)—the exact gauge-theory mirror of `Shear Halo -> Vortex Core` condensation.
 - **Pass 112.1B (NS-to-$SU(3)$ Schur Drop-Cross Closure on $Z = E + iB$):** Applying 3D NS's Schur Gram split ($ZZ^\dagger = U(DD^\dagger + TT^\dagger + \text{Cross})U^\dagger$) confirms traceless-`Cross` redundancy: `DropCross_DD_TT` matches/edges `Full` in confined–deconfined separation (`Cohen d = +2.735` vs. `+2.731`) and deconfined IR action correlation (`r = +0.341` vs. `+0.334`).
+---
+
+## 22-Sense Operator Library & Blind Lie-Algebra Discovery (Passes 91–128)
+
+This repository now bundles **`audits/operator_senses_v5.py`** — a pure-NumPy/SciPy library of **22 quintuple-hardened non-normal, geometric, manifold, and synergy operator senses** verified across **39/39 adversarial red-team traps** (Rounds 1–5) and **13 documented falsifications**.
+
+### Verified Lattice Gauge & Symmetry Highlights in `audits/`
+- **Canonical Cartesian Split $(E^2 + B^2) + i[B, E]$ (Passes 115–116):** Eliminates Schur's `42.6%` ordering ambiguity and outperforms the full complexified operator (`Cohen d = +3.553` vs `+3.405`), paired with exact branch-cut-safe $F_{\log} = -i\log P \in \mathfrak{su}(3)$ (`recon_err = 0.0000`) and APE Cartan self-duality (`0.451 → 0.602`).
+- **Deconfinement Shift Compression (Passes 120 & 124):** Sense #18 smearing-shift rank compresses `1.62×` across deconfinement (`10.83 → 6.69`), while Sense #19 transient peak drops `1.48 → 1.12`.
+- **Blind Lie-Algebra Discovery via Sense #21 (Passes 125–128):** With zero prior physics hints, train-only adaptive SVD automatically discovers the exact **`d = (8, 8)`** Gell-Mann generators of $\mathfrak{su}(3)$ inside 18D real/imag matrices (`S3 = 1.0000`) and the exact **`d = (6, 6)`** generators of 4D relativistic $\mathfrak{so}(3,1)$ inside 16D (`S3 = 1.0000`, `0.557` at 35% noise), while holding strictly `S3 = 0.0000` on 16D additive and pure-noise nulls. (Pass 127.1 Falsification #13 documents why naive Gavish–Donoho thresholding fails after column z-scoring on zero-diagonal antisymmetric tensors.)
+
+### 1-Command Zero-HPC Reproducibility
+```bash
+# 1. Run the Pass 124 full 8-domain v5 operator audit
+python3 audits/pass124_full_8domain_v5_audit.py
+
+# 2. Run blind symmetry discovery across 4D so(3,1), 3D MHD, Kuramoto & O(2)
+python3 audits/pass126_blind_symmetry_discovery_and_continuous_compositional_domain8.py
+
+# 3. Run the Pass 128 Round-5 adversarial red-team suite (8/8 PASS, 39/39 cumulative)
+python3 audits/pass128_v5_upgrade_and_round5_redteam.py
+```
