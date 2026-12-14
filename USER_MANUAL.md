@@ -49,3 +49,18 @@ PYTHONPATH=../watchmaker-time-irreversibility python3 audits/watchmaker_v606_mc_
 1. **Never assume `n_therm = 50` is sufficient near $\beta_c = 5.70$:** Always verify thermalization empirically with Watchmaker v6.0.6 (`watchmaker_v60_core_audit` + `scan_event_horizon`) on multi-observable chains `(plaq, Re P_t, Im P_t, |P_s|)`.
 2. **Treat `SLIP`-face signals as physical early warnings, not noise:** At critical points, `SLIP` detects residual non-thermalization before bulk `LOCK` or `ORG` gears respond.
 3. **Preserve $\mathcal{T}$-Even Pre-Processing:** Never pass `np.diff` or causal running averages of Monte Carlo observables into Watchmaker; pass raw sweep-by-sweep observables `(n_meas, 4)`.
+
+---
+
+## Watchmaker v9.0 ("God's Clock Edition") Second-Look Audit
+
+Run the upgraded v9.0 second-look 4D `SU(3)` MC thermalization and phase audit (8 Faces + 11 Pure-Math Pillars + Face 8 Algebraic Reference Manifold):
+
+```bash
+PYTHONPATH=/path/to/watchmaker-time-irreversibility python3 audits/watchmaker_v90_mc_second_look_audit.py
+```
+
+**Verified Second-Look Findings (`L=4`, 6 seeds):**
+- **Detailed Balance Verified Across All 8 Faces & 11 Pillars:** Equilibrated chains at `beta = 5.40`, `5.70`, and `6.00` all remain strictly `EQUILIBRIUM / TIME-REVERSIBLE` (`F7_Lyap ≈ 0`, `P9_Bisp ≈ 0`, `TL = +0.000` at `5.40` and `5.70`).
+- **Cold-Start Thermalization (`beta = 5.70`):** Early sweeps (`0..120`) exhibit strong critical reddening (`Chrp11 = -0.3319`, `TL = +0.0380`), relaxing to `Chrp11 = -0.0503` by sweeps `200..320` (`G27D_NonAbelianHolonomy` Horizon `Z = 4.18`).
+- **Zero-Parameter Critical Slowing Down (`Confined 5.40 -> Critical 5.70`):** Face 6 Breathing Thermometer peaks dead-center at the critical deconfinement transition (`Brth = 1.74`, `geo = 102.9°`, Compass: `SLOWING_DOWN/DILATED | ENERGY_CONTAGION_FLIPPED`) vs. `Brth = 1.62` at `6.00`.
