@@ -1,5 +1,7 @@
 # `yang-mills-lattice-invariants`
 
+> **User's Manual (Humans & AI Agents):** See **[`USER_MANUAL.md`](USER_MANUAL.md)** for installation, 4D $SU(3)$ Monte Carlo contracts, and the **[Watchmaker v6.0.6 MC Thermalization & Detailed-Balance Auditor](audits/watchmaker_v606_mc_thermalization_audit.py)** (catching critical slowing down at $\beta_c = 5.70$ via the `SLIP` coin face).
+
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25108949.svg)](https://doi.org/10.5281/zenodo.25108949)
 
 A self-contained, zero-HPC **pure-NumPy/SciPy lattice gauge theory laboratory** for non-Abelian $\mathrm{SU}(N)$ Yang–Mills theory ($N = 2, 3, 4$) in $2+1\mathrm{D}$ and $4\mathrm{D}$.

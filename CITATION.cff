@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use Yang-Mills Lattice Invariants (yang_mills_lattice_suite.py or the operator senses audits), please cite this software."
+title: "Yang-Mills Lattice Invariants: 4D SU(N) Monte Carlo Suite, Complex Mobility Hysteresis, and Operator Senses"
+version: "0.4.1"
+doi: "10.5281/zenodo.25108949"
+date-released: "2026-12-13"
+license: "MIT"
+authors:
+  - family-names: "Kelley"
+    given-names: "Christopher Daniel"
+  - name: "Soren"
+keywords:
+  - yang-mills
+  - lattice-qcd
+  - su3-gauge-theory
+  - deconfinement
+  - monte-carlo
+  - detailed-balance
