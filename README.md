@@ -243,3 +243,15 @@ PYTHONPATH=../watchmaker-time-irreversibility python3 audits/watchmaker_v92_mc_s
 | [`turbulence-cascade-invariants`](https://github.com/hugstr33s-art/turbulence-cascade-invariants) | 3D Navier-Stokes LES SGS closures (`GI-Vreman-SVS`, Canonical Cartesian Split) & Operator Senses | [`10.5281/zenodo.25108947`](https://doi.org/10.5281/zenodo.25108947) |
 | [`yang-mills-lattice-invariants`](https://github.com/hugstr33s-art/yang-mills-lattice-invariants) | 3D/4D $SU(N)$ Lattice Yang-Mills Monte Carlo suite, complex mobility hysteresis & Operator Senses | [`10.5281/zenodo.25108949`](https://doi.org/10.5281/zenodo.25108949) |
 | [`neumann-weil-lift`](https://github.com/hugstr33s-art/neumann-weil-lift) | Neumann-Weil explicit-formula spectral lift, BSD ranks & Quantum Phase Compass | [`10.5281/zenodo.25108871`](https://doi.org/10.5281/zenodo.25108871) |
+
+## Chronostic Astrarium v2.3.0 (7-Sphere, 84-Clock) Re-Audit
+
+Using the compiled [Chronostic Astrarium v2.3.0](https://github.com/hugstr33s-art/chronostic-astrarium-v2) (84 coupled clocks), `audits/astrarium_v23_mc_audit.py` anchors the 7-Sphere equilibrium baseline strictly on thermalized confined 4D SU(3) (`beta = 5.40`) and tracks both deconfinement and non-equilibrium cold-start relaxation:
+
+| 4D SU(3) Regime | `fleet_R` | `tau` | `|radial|` | `dipole` | `nl_lock` | 84-Clock Verdict |
+| :--- | ---: | ---: | ---: | ---: | ---: | :--- |
+| `Confined_5.40_HeldOut` | 9.259 | -0.650 | 0.000 | 0.000 | 0.097 | Constellation Locked / Balanced Cruise |
+| `Critical_5.70_Eq` | 9.351 | -0.706 | 0.781 | 2.388 | 0.074 | Outside-In Boundary Fault (`-Y` Polyakov coupling) |
+| `Deconfined_6.00_Eq` | 9.325 | +1.044 | 1.112 | 3.557 | 0.053 | Outside-In Boundary Fault (`-Y` Polyakov coupling) |
+| `ColdStart_5.70_Trans` | 9.442 | -1.127 | 0.232 | 2.515 | 0.336 | Outside-In Boundary Fault (`5.6x` clone `nl_lock`) |
+| `ColdStart_SpectralClone` (null) | 9.522 | -1.425 | 0.823 | 1.712 | 0.060 | Constellation Locked / Balanced Cruise |
