@@ -208,3 +208,28 @@ python3 audits/pass150_sense56_public_verification.py
 ```
 
 
+
+---
+
+## Watchmaker v9.2 (God's Clock Edition — Pillar 12 `SpNR12`) Second-Look Audit
+
+Pair `yang_mills_lattice_suite.py` with the full 8-Face, 12-Pillar **Watchmaker v9.2.0** clock (`watchmaker-time-irreversibility`) to verify detailed-balance equilibrium and Pillar 12 Spatial Non-Reciprocity (`SpNR12`) across 4D $SU(3)$ phases:
+
+```bash
+PYTHONPATH=../watchmaker-time-irreversibility python3 audits/watchmaker_v92_mc_second_look_audit.py
+```
+
+**Verified Live Output (`L=4`, 6 seeds, `84.3s` CPU):**
+- **Detailed-Balance Equilibrium Across All 12 Pillars:** `Equil Critical_5.70` holds **`P12_SpNR = +0.000`**, `TL = +0.000` (`EQUILIBRIUM / TIME-REVERSIBLE`); `Equil Deconfined_6.00` holds `P12_SpNR = -0.013`.
+- **Face 8 Zero-Parameter Phase Geometry:** `Confined 5.40 -> Critical 5.70` peaks at **`geo = 102.9°`**, **`Brth = 1.74`**, vs. `Confined 5.40 -> Deconfined 6.00` (`geo = 93.7°`, `Brth = 1.62`).
+
+---
+
+## Cross-Repo Pure-Math Research Suite
+
+| Repository | Focus | Zenodo Concept DOI |
+| :--- | :--- | :--- |
+| [`watchmaker-time-irreversibility`](https://github.com/hugstr33s-art/watchmaker-time-irreversibility) | Watchmaker v9.2.0 (8 Faces + 12 Pillars) + Night-Watch, Heart-Watch & Guardian-Angel v0.3 | [`10.5281/zenodo.25155760`](https://doi.org/10.5281/zenodo.25155760) |
+| [`turbulence-cascade-invariants`](https://github.com/hugstr33s-art/turbulence-cascade-invariants) | 3D Navier-Stokes LES SGS closures (`GI-Vreman-SVS`, Canonical Cartesian Split) & Operator Senses | [`10.5281/zenodo.25108947`](https://doi.org/10.5281/zenodo.25108947) |
+| [`yang-mills-lattice-invariants`](https://github.com/hugstr33s-art/yang-mills-lattice-invariants) | 3D/4D $SU(N)$ Lattice Yang-Mills Monte Carlo suite, complex mobility hysteresis & Operator Senses | [`10.5281/zenodo.25108949`](https://doi.org/10.5281/zenodo.25108949) |
+| [`neumann-weil-lift`](https://github.com/hugstr33s-art/neumann-weil-lift) | Neumann-Weil explicit-formula spectral lift, BSD ranks & Quantum Phase Compass | [`10.5281/zenodo.25108871`](https://doi.org/10.5281/zenodo.25108871) |

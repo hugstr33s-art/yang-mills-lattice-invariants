@@ -64,3 +64,13 @@ PYTHONPATH=/path/to/watchmaker-time-irreversibility python3 audits/watchmaker_v9
 - **Detailed Balance Verified Across All 8 Faces & 11 Pillars:** Equilibrated chains at `beta = 5.40`, `5.70`, and `6.00` all remain strictly `EQUILIBRIUM / TIME-REVERSIBLE` (`F7_Lyap ≈ 0`, `P9_Bisp ≈ 0`, `TL = +0.000` at `5.40` and `5.70`).
 - **Cold-Start Thermalization (`beta = 5.70`):** Early sweeps (`0..120`) exhibit strong critical reddening (`Chrp11 = -0.3319`, `TL = +0.0380`), relaxing to `Chrp11 = -0.0503` by sweeps `200..320` (`G27D_NonAbelianHolonomy` Horizon `Z = 4.18`).
 - **Zero-Parameter Critical Slowing Down (`Confined 5.40 -> Critical 5.70`):** Face 6 Breathing Thermometer peaks dead-center at the critical deconfinement transition (`Brth = 1.74`, `geo = 102.9°`, Compass: `SLOWING_DOWN/DILATED | ENERGY_CONTAGION_FLIPPED`) vs. `Brth = 1.62` at `6.00`.
+
+---
+
+## Watchmaker v9.2 (Pillar 12 `SpNR12`) Second-Look Audit
+
+```bash
+PYTHONPATH=../watchmaker-time-irreversibility python3 audits/watchmaker_v92_mc_second_look_audit.py
+```
+
+- **Verified Live (`L=4`, 6 seeds):** `Equil Critical_5.70` holds `P12_SpNR = +0.000`, `TL = +0.000` (`EQUILIBRIUM / TIME-REVERSIBLE`); `Equil Deconfined_6.00` holds `P12_SpNR = -0.013`. Face 8 distances confirm critical peaking (`Confined -> Critical 5.70`: `geo = 102.9°`, `Brth = 1.74` vs. `Deconfined 6.00`: `geo = 93.7°`, `Brth = 1.62`).
