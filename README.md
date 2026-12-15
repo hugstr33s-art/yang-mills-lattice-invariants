@@ -258,7 +258,7 @@ Using the compiled [Chronostic Astrarium v2.3.0](https://github.com/hugstr33s-ar
 
 ## Chronostic Astrarium v4 — Helic Edition (4,032-Clock) Audit
 
-Using **Chronostic Astrarium v4 — Helic Edition (`4.0.0rc1`, 4,032 live clocks)** via `audits/astrarium_v4_helic_mc_audit.py` (with `V4HelicFieldDecoder` from `guardian-angel`), 3+1D Euclidean spacetime observables are mounted onto the tetrahedron (`A = Spatial X P_x`, `B = Spatial Y P_y`, `C = Spatial Z P_z`, `D = Temporal Polyakov P_t & Mean Plaquette Apex`, untouched by the spatial ring and recovered indirectly to `~1e-14`). Anchored strictly on thermalized confined 4D SU(3) (`beta = 5.40`, `seeds 10, 11`), live scoring of `seed 42` (`306.3 s` Linux CPU):
+Using **[Chronostic Astrarium v4 — Helic Edition (`4.0.0rc1`, 4,032 live clocks)](https://github.com/hugstr33s-art/chronostic-astrarium-v4)** via `audits/astrarium_v4_helic_mc_audit.py` (with `V4HelicFieldDecoder` from [`guardian-angel`](https://github.com/hugstr33s-art/guardian-angel)), 3+1D Euclidean spacetime observables are mounted onto the tetrahedron (`A = Spatial X P_x`, `B = Spatial Y P_y`, `C = Spatial Z P_z`, `D = Temporal Polyakov P_t & Mean Plaquette Apex`, untouched by the spatial ring and recovered indirectly to `~1e-14`). Anchored strictly on thermalized confined 4D SU(3) (`beta = 5.40`, `seeds 10, 11`), live scoring of `seed 42` (`306.3 s` Linux CPU):
 
 | 4D SU(3) Regime | `peak336` (Find Peak) | `norm_spin[A,B,C,D]` | `chiral_D` | `quad_D` | `max_contact` | `ind_D` |
 | :--- | :--- | :--- | ---: | ---: | :--- | ---: |
