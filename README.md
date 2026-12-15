@@ -255,3 +255,18 @@ Using the compiled [Chronostic Astrarium v2.3.0](https://github.com/hugstr33s-ar
 | `Deconfined_6.00_Eq` | 9.325 | +1.044 | 1.112 | 3.557 | 0.053 | Outside-In Boundary Fault (`-Y` Polyakov coupling) |
 | `ColdStart_5.70_Trans` | 9.442 | -1.127 | 0.232 | 2.515 | 0.336 | Outside-In Boundary Fault (`5.6x` clone `nl_lock`) |
 | `ColdStart_SpectralClone` (null) | 9.522 | -1.425 | 0.823 | 1.712 | 0.060 | Constellation Locked / Balanced Cruise |
+
+## Chronostic Astrarium v4 — Helic Edition (4,032-Clock) Audit
+
+Using **Chronostic Astrarium v4 — Helic Edition (`4.0.0rc1`, 4,032 live clocks)** via `audits/astrarium_v4_helic_mc_audit.py` (with `V4HelicFieldDecoder` from `guardian-angel`), 3+1D Euclidean spacetime observables are mounted onto the tetrahedron (`A = Spatial X P_x`, `B = Spatial Y P_y`, `C = Spatial Z P_z`, `D = Temporal Polyakov P_t & Mean Plaquette Apex`, untouched by the spatial ring and recovered indirectly to `~1e-14`). Anchored strictly on thermalized confined 4D SU(3) (`beta = 5.40`, `seeds 10, 11`), live scoring of `seed 42` (`306.3 s` Linux CPU):
+
+| 4D SU(3) Regime | `peak336` (Find Peak) | `norm_spin[A,B,C,D]` | `chiral_D` | `quad_D` | `max_contact` | `ind_D` |
+| :--- | :--- | :--- | ---: | ---: | :--- | ---: |
+| `Confined_5.40_HeldOut` | `2.64 @ D/V07/+Y` | `[0.01, 0.01, 0.04, 0.01]` | `0.0000` | `0.0549` | `CA: 0.24` | `5.8e-15` |
+| `Critical_5.70_Eq` | `6.94 @ A/V08/Core` | `[0.01, 0.01, 0.04, 0.02]` | `0.0004` | `0.0424` | **`AD: 1.27`** | `2.5e-14` |
+| `Deconfined_6.00_Eq` | **`7.63 @ D/V11/+Z`** | `[0.01, 0.02, 0.05, 0.01]` | `0.0000` | `0.0397` | `CD: 0.73` | `2.7e-14` |
+| `ColdStart_5.70_Trans` | `7.11 @ B/V08/+Z` | `[0.01, 0.01, 0.03, 0.01]` | `0.0009` | `0.0400` | `AD: 1.13` | `3.8e-14` |
+| `ColdStart_SpectralClone` (null) | `5.85 @ C/V11/Core` | `[0.01, 0.01, 0.02, 0.04]` | **`0.0199`** | `0.0721` | `BC: 0.66` | `1.0e-14` |
+
+- **Detailed Balance & Deconfinement Split:** Both thermalized equilibrium phases (`Confined_5.40` and `Deconfined_6.00`) hold exact `chiral_D = 0.0000` (detailed balance intact), while deconfinement climbs monotonically in 336-seat `peak336` (`2.64 -> 6.94 -> 7.63 @ D/V11/+Z`) and peaks in spatial-to-temporal contact load right at the critical point (`AD: 1.27` at `beta = 5.70`, `5.3×` confined `CA: 0.24`).
+- **Thermalization Transient vs. Phase-Scrambled Clone:** `ColdStart_5.70_Trans` retains strong spatial-temporal contact (`AD: 1.13`) with weak non-equilibrium `chiral_D = 0.0009`, whereas scrambling phases (`ColdStart_SpectralClone`) severs the spatial-temporal `AD` coupling (`BC: 0.66`) and injects synthetic non-detailed-balance chirality (`chiral_D = 0.0199`, `22×` transient) and Apex spin (`norm_spin[D] = 0.04`).
