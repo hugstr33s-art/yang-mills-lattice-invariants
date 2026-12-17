@@ -4,6 +4,8 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25108949.svg)](https://doi.org/10.5281/zenodo.25108949)
 
+> **Repository map and version cues:** See [`REPOSITORY_MAP.md`](REPOSITORY_MAP.md) for the primary implementation, audit categories, and the distinction between the repository release and the core suite version.
+
 A self-contained, zero-HPC **pure-NumPy/SciPy lattice gauge theory laboratory** for non-Abelian $\mathrm{SU}(N)$ Yang–Mills theory ($N = 2, 3, 4$) in $2+1\mathrm{D}$ and $4\mathrm{D}$.
 
 Production lattice QCD stacks (`MILC`, `Chroma`, `Grid`, `QUDA`) require heavy C++/CUDA MPI builds. This single-file Python module reproduces eight foundational non-perturbative Yang–Mills invariants on a standard laptop CPU, complete with delete-1 jackknife / SEM error bars, live null baselines, and a zero-hand-picked `--blind-audit` mode:
